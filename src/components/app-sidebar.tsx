@@ -87,13 +87,6 @@ const SCHOLARS_ITEMS = [
     match: (p: string) => p.startsWith("/assessments"),
   },
   {
-    to: "/questions",
-    label: "Question Bank",
-    icon: HelpCircle,
-    module: "questions" as AppModule,
-    match: (p: string) => p.startsWith("/questions"),
-  },
-  {
     to: "/clicker",
     label: "Clicker Data",
     icon: MousePointerClick,
@@ -257,6 +250,21 @@ export function AppSidebar() {
                       </SidebarMenuSub>
                     </div>
                   </div>
+                </SidebarMenuItem>
+              )}
+
+              {can("questions") && (
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={pathname.startsWith("/questions")}
+                    tooltip="Question Bank"
+                  >
+                    <Link to="/questions" onClick={close}>
+                      <HelpCircle />
+                      <span>Question Bank</span>
+                    </Link>
+                  </SidebarMenuButton>
                 </SidebarMenuItem>
               )}
 
