@@ -26,7 +26,22 @@ import {
   type BankQuestion,
 } from "@/lib/question-bank";
 export const Route = createFileRoute("/questions")({
-  head: () => ({ meta: [{ title: "Universal Question Master — SchoolRise" }] }),
+  head: () => ({
+    meta: [
+      { title: "Question Bank — SchoolRise" },
+      {
+        name: "description",
+        content: "Upload, filter and manage shared question sets by exam type and class.",
+      },
+      { property: "og:title", content: "Question Bank — SchoolRise" },
+      {
+        property: "og:description",
+        content: "Manage shared SchoolRise questions and filter them by exam type and class.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: () => (
     <RequireModule module="questions">
       <QuestionsPage />
@@ -145,9 +160,9 @@ function QuestionsPage() {
   return (
     <main className="mx-auto max-w-7xl space-y-4 px-3 py-6 sm:px-6">
       <header>
-        <h1 className="font-display text-3xl font-bold">Question Master</h1>
+        <h1 className="font-display text-3xl font-bold">Question Bank</h1>
         <p className="text-sm text-muted-foreground">
-          Universal question bank: Exam Type → Class → Question Number. Shared by every school.
+          Upload and manage shared questions by Exam Type and Class. These questions are available to every school.
         </p>
       </header>
       <section className="rounded-xl border p-4">

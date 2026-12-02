@@ -912,7 +912,7 @@ function ClickerPage() {
           for (const row of valid) {
             if (!availableTypes.some((t) => t.name === row.exam_type && t.visible))
               throw new Error(
-                "Question Set Inactive: This Exam Type is currently hidden in Question Master and cannot be used for Clicker evaluation.",
+                "Question Set Inactive: This Exam Type is currently hidden in Question Bank and cannot be used for Clicker evaluation.",
               );
           }
           const toPayload = (row: ParsedClicker) => clickerImportPayload(

@@ -59,7 +59,7 @@ export const MODULE_LABELS: Record<AppModule, string> = {
   attendance: "Attendance",
   exam_report: "Exam Report",
   assessments: "Assessment Master",
-  questions: "Question Master",
+  questions: "Question Bank",
   clicker: "Clicker Data",
   session_status: "Session Status",
   settings: "Settings",

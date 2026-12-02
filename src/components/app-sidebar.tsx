@@ -88,7 +88,7 @@ const SCHOLARS_ITEMS = [
   },
   {
     to: "/questions",
-    label: "Question Master",
+    label: "Question Bank",
     icon: HelpCircle,
     module: "questions" as AppModule,
     match: (p: string) => p.startsWith("/questions"),

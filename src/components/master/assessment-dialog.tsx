@@ -274,10 +274,10 @@ export function AssessmentDialog({
                 }
               >
                 {isEdit && (assessment?.preserved_context || assessment?.question_snapshot)
-                  ? "Existing evaluations retain their original answer key. The selected Question Master link is saved as assessment metadata."
+                  ? "Existing evaluations retain their original answer key. The selected Question Bank link is saved as assessment metadata."
                   : (bank.data?.length ?? 0) > 0
-                    ? `Linked to Question Master: ${normalizeExam(examType)} · Class ${normalizeClass(cls)} — ${bank.data?.length} question(s) will be used.`
-                    : `No Question Master answer key for ${normalizeExam(examType)} · Class ${normalizeClass(cls)} yet. Add questions in Question Master.`}
+                    ? `Linked to Question Bank: ${normalizeExam(examType)} · Class ${normalizeClass(cls)} — ${bank.data?.length} question(s) will be used.`
+                    : `No Question Bank answer key for ${normalizeExam(examType)} · Class ${normalizeClass(cls)} yet. Add questions in Question Bank.`}
               </p>
             )}
           </Field>
