@@ -336,29 +336,41 @@ export function MainDashboard() {
         <>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {[
-              [
-                "Clusters",
-                d.kpis.clusters,
-                `Of ${d.kpis.totalClusters} organizational clusters · selected scope`,
-              ],
-              [
-                "Total REAP Centres",
-                TOTAL_REAP_CENTRES,
-                "Organization-wide · separate from clusters",
-              ],
-              ["Enrolled Students", d.kpis.students, "Selected academic-year roster"],
-              [
-                "Sessions Completed",
-                d.sessionsAllowed ? d.kpis.completed : "—",
-                "School / class / division deliveries",
-              ],
-            ].map(([label, value, note]) => (
-              <div
-                key={label}
-                className="rounded-2xl border border-green-100 dark:border-green-900 bg-card p-5"
-              >
+              {
+                label: "Clusters",
+                value: d.kpis.clusters,
+                note: `Of ${d.kpis.totalClusters} organizational clusters · selected scope`,
+                cardClass:
+                  "border-indigo-200 bg-indigo-50/50 dark:border-indigo-900 dark:bg-indigo-950/30",
+                valueClass: "text-indigo-700 dark:text-indigo-300",
+              },
+              {
+                label: "Total REAP Centres",
+                value: TOTAL_REAP_CENTRES,
+                note: "Organization-wide · separate from clusters",
+                cardClass: "border-blue-200 bg-blue-50/50 dark:border-blue-900 dark:bg-blue-950/30",
+                valueClass: "text-blue-700 dark:text-blue-300",
+              },
+              {
+                label: "Enrolled Students",
+                value: d.kpis.students,
+                note: "Selected academic-year roster",
+                cardClass:
+                  "border-amber-200 bg-amber-50/50 dark:border-amber-900 dark:bg-amber-950/30",
+                valueClass: "text-amber-700 dark:text-amber-300",
+              },
+              {
+                label: "Sessions Completed",
+                value: d.sessionsAllowed ? d.kpis.completed : "—",
+                note: "School / class / division deliveries",
+                cardClass:
+                  "border-emerald-200 bg-emerald-50/50 dark:border-emerald-900 dark:bg-emerald-950/30",
+                valueClass: "text-emerald-700 dark:text-emerald-300",
+              },
+            ].map(({ label, value, note, cardClass, valueClass }) => (
+              <div key={label} className={`rounded-2xl border p-5 ${cardClass}`}>
                 <p className="text-sm text-muted-foreground">{label}</p>
-                <p className="my-2 text-4xl font-bold text-green-700 dark:text-green-400">
+                <p className={`my-2 text-4xl font-bold ${valueClass}`}>
                   {typeof value === "number" ? value.toLocaleString() : value}
                 </p>
                 <p className="text-xs text-muted-foreground">{note}</p>
