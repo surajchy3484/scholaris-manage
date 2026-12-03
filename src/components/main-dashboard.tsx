@@ -39,7 +39,7 @@ const trainerCardAccents = [
 ];
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="min-w-0 rounded-2xl border border-border bg-card p-5 shadow-sm">
+    <section className="min-w-0 rounded-2xl border border-sky-200/80 bg-gradient-to-br from-card via-card to-sky-50/80 p-5 shadow-sm dark:border-indigo-900/70 dark:to-indigo-950/40">
       <h2 className="mb-4 text-lg font-semibold text-foreground">{title}</h2>
       {children}
     </section>
@@ -60,7 +60,7 @@ function Filter({
     <label className="grid gap-1 text-xs font-medium text-muted-foreground">
       {label}
       <select
-        className="min-w-0 rounded-lg border border-border bg-card p-2.5 text-sm text-foreground"
+        className="min-w-0 rounded-lg border border-sky-200 bg-white/80 p-2.5 text-sm text-foreground dark:border-indigo-800 dark:bg-slate-900/70"
         value={value}
         onChange={(e) => onChange(e.target.value)}
       >
@@ -243,7 +243,7 @@ export function MainDashboard() {
   return (
     <div
       aria-busy={query.isFetching}
-      className="space-y-6 rounded-2xl bg-background p-4 text-foreground sm:p-6"
+      className="space-y-6 rounded-2xl bg-gradient-to-br from-sky-100 via-indigo-50 to-emerald-100 p-4 text-foreground sm:p-6 dark:from-slate-950 dark:via-indigo-950/50 dark:to-emerald-950/50"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -262,7 +262,7 @@ export function MainDashboard() {
           Refresh
         </Button>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 rounded-2xl border border-sky-200/80 bg-white/50 p-3 shadow-sm backdrop-blur dark:border-indigo-900/70 dark:bg-slate-900/30 sm:grid-cols-2 lg:grid-cols-4">
         <Filter
           label="Clusters / REAP Centres"
           value={centre}
@@ -526,7 +526,7 @@ export function MainDashboard() {
           )}
           {d.sessionsAllowed ? (
             <>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid gap-3 rounded-2xl border border-emerald-200/80 bg-white/50 p-3 shadow-sm backdrop-blur dark:border-emerald-900/70 dark:bg-slate-900/30 sm:grid-cols-2 lg:grid-cols-4">
                 <Filter
                   label="Trainers"
                   value={trainer}
