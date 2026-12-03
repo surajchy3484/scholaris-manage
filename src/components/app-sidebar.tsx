@@ -81,6 +81,20 @@ const SCHOLARS_ITEMS = [
     match: (p: string) => p.startsWith("/overall-report"),
   },
   {
+    to: "/questions",
+    label: "Question Master",
+    icon: HelpCircle,
+    module: "questions" as AppModule,
+    match: (p: string) => p.startsWith("/questions"),
+  },
+  {
+    to: "/question-bank",
+    label: "Question Bank",
+    icon: BookOpen,
+    module: "questions" as AppModule,
+    match: (p: string) => p.startsWith("/question-bank"),
+  },
+  {
     to: "/assessments",
     label: "Assessment Master",
     icon: ClipboardList,
@@ -252,35 +266,6 @@ export function AppSidebar() {
                     </div>
                   </div>
                 </SidebarMenuItem>
-              )}
-
-              {can("questions") && (
-                <>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton
-                      asChild
-                      isActive={pathname.startsWith("/questions")}
-                      tooltip="Question Master"
-                    >
-                      <Link to="/questions" onClick={close}>
-                        <HelpCircle />
-                        <span>Question Master</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton
-                      asChild
-                      isActive={pathname.startsWith("/question-bank")}
-                      tooltip="Question Bank"
-                    >
-                      <Link to="/question-bank" onClick={close}>
-                        <BookOpen />
-                        <span>Question Bank</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                </>
               )}
 
               {can("session_status") && (

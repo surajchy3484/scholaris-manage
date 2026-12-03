@@ -1,23 +1,21 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
 
 import { DataGrid, type GridColumn } from "@/components/data-grid";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { RequireModule } from "@/components/require-module";
 import { SheetImportDialog, pick, type ParsedBase } from "@/components/master/sheet-import-dialog";
-import { useMasterPage } from "@/hooks/use-master-page";
 import { useAuth } from "@/lib/auth";
 import { QUESTION_SAMPLE } from "@/lib/sample-templates";
 import {
   bankKey,
-  fetchBankQuestions,
-  fetchExamTypes,
+  fetchStandaloneQuestionBank,
+  fetchStandaloneQuestionBankFacets,
   normalizeClass,
   normalizeExam,
-  saveBankQuestions,
+  saveStandaloneQuestionBank,
   type BankQuestion,
 } from "@/lib/question-bank";
 
@@ -27,12 +25,12 @@ export const Route = createFileRoute("/question-bank")({
       { title: "Question Bank — SchoolRise" },
       {
         name: "description",
-        content: "Upload and filter shared question-bank records by class and exam type.",
+        content: "Upload and filter standalone Question Bank records by class and exam type.",
       },
       { property: "og:title", content: "Question Bank — SchoolRise" },
       {
         property: "og:description",
-        content: "Browse and upload shared questions by class and exam type.",
+        content: "Browse and upload standalone questions by class and exam type.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -53,10 +51,13 @@ function QuestionBankPage() {
   const [exam, setExam] = useState("");
   const [classFilter, setClassFilter] = useState("");
   const [importOpen, setImportOpen] = useState(false);
-  const types = useQuery({ queryKey: ["exam-types"], queryFn: fetchExamTypes });
-  const list = useMasterPage<BankQuestion>("questions", {
-    examType: exam,
-    className: classFilter,
+  const facets = useQuery({
+    queryKey: ["standalone-question-bank-facets"],
+    queryFn: fetchStandaloneQuestionBankFacets,
+  });
+  const list = useQuery({
+    queryKey: ["standalone-question-bank", exam, classFilter],
+    queryFn: () => fetchStandaloneQuestionBank(exam, classFilter),
   });
 
   const columns = useMemo<GridColumn<BankQuestion>[]>(
@@ -64,10 +65,14 @@ function QuestionBankPage() {
       { key: "exam_type", label: "Exam Type", value: (row) => row.exam_type },
       { key: "class", label: "Class", value: (row) => row.class },
       { key: "question_no", label: "Question Number", value: (row) => row.question_no },
+      { key: "question_text", label: "Question", value: (row) => row.question_text ?? "" },
       { key: "correct_answer", label: "Answer Key", value: (row) => row.correct_answer },
+      { key: "subject", label: "Subject", value: (row) => row.subject ?? "" },
       { key: "parameter", label: "Parameter", value: (row) => row.parameter ?? "" },
       { key: "chapter", label: "Chapter", value: (row) => row.chapter ?? "" },
       { key: "topic", label: "Topic", value: (row) => row.topic ?? "" },
+      { key: "marks", label: "Marks", value: (row) => row.marks },
+      { key: "difficulty", label: "Difficulty", value: (row) => row.difficulty },
     ],
     [],
   );
@@ -77,7 +82,7 @@ function QuestionBankPage() {
       <header>
         <h1 className="font-display text-3xl font-bold">Question Bank</h1>
         <p className="text-sm text-muted-foreground">
-          Upload and review shared questions. Filter the bank by class and exam type.
+          Import and view standalone questions. Filter only by class and exam type.
         </p>
       </header>
       {list.error && (
@@ -86,10 +91,9 @@ function QuestionBankPage() {
         </p>
       )}
       <DataGrid
-        title="Shared question records"
-        description={`${(list.data?.total ?? 0).toLocaleString()} questions`}
-        rows={list.data?.rows ?? []}
-        remote={list.remote}
+        title="Uploaded question records"
+        description={`${(list.data?.length ?? 0).toLocaleString()} questions`}
+        rows={list.data ?? []}
         columns={columns}
         getId={(row) => row.id}
         filename="question-bank"
@@ -103,9 +107,9 @@ function QuestionBankPage() {
               onChange={(event) => setExam(event.target.value)}
             >
               <option value="">All Exam Types</option>
-              {types.data?.map((type) => (
-                <option key={type.name} value={type.name}>
-                  {type.name}
+              {facets.data?.examTypes.map((type) => (
+                <option key={type} value={type}>
+                  {type}
                 </option>
               ))}
             </select>
@@ -120,9 +124,7 @@ function QuestionBankPage() {
         }
         toolbar={
           can("questions", "add") ? (
-            <Button disabled={types.isLoading} onClick={() => setImportOpen(true)}>
-              Import questions
-            </Button>
+            <Button onClick={() => setImportOpen(true)}>Import questions</Button>
           ) : null
         }
       />
@@ -131,11 +133,10 @@ function QuestionBankPage() {
         onOpenChange={setImportOpen}
         title="Import Question Bank"
         sample={QUESTION_SAMPLE}
-        description="Required: Exam Type, Class, Question Number and Correct Answer Key. Optional: Question, Subject, Parameter, Chapter and Topic."
+        description="Required: Exam Type, Class, Question Number and Correct Answer Key. Optional: Question, Subject, Parameter, Chapter, Topic, Marks and Difficulty."
         parse={async (raw) => {
-          const known = new Set((types.data ?? []).map((type) => type.name));
           const existing = new Set(
-            (await fetchBankQuestions()).map((question) =>
+            (await fetchStandaloneQuestionBank()).map((question) =>
               bankKey(question.exam_type, question.class, question.question_no),
             ),
           );
@@ -154,13 +155,16 @@ function QuestionBankPage() {
             )
               .trim()
               .toUpperCase();
+            const marks = Number(pick(row, "Marks", "mark") || 1);
             const key = bankKey(exam_type, className, question_no);
             const errors: string[] = [];
-            if (!known.has(exam_type)) errors.push("Add this Exam Type in Question Master first");
+            if (!exam_type) errors.push("Exam Type required");
             if (!className) errors.push("Class required");
             if (!Number.isInteger(question_no) || question_no < 1 || question_no > 10000)
               errors.push("Invalid question number");
             if (!/^[ABCD]$/.test(correct_answer)) errors.push("Answer key must be A/B/C/D");
+            if (!Number.isFinite(marks) || marks <= 0)
+              errors.push("Marks must be greater than zero");
             const duplicate = existing.has(key) || seen.has(key);
             if (duplicate) errors.push("Duplicate key — skipped");
             seen.add(key);
@@ -172,13 +176,13 @@ function QuestionBankPage() {
               class: className,
               question_no,
               correct_answer,
-              question_text: pick(row, "Question", "Question Text") || null,
-              parameter: pick(row, "Parameter") || null,
-              chapter: pick(row, "Chapter") || null,
-              topic: pick(row, "Topic") || null,
-              subject: pick(row, "Subject") || null,
-              marks: 1,
-              difficulty: "Medium",
+              question_text: pick(row, "Question", "Question Text", "question_text") || null,
+              parameter: pick(row, "Parameter", "parameter") || null,
+              chapter: pick(row, "Chapter", "chapter") || null,
+              topic: pick(row, "Topic", "topic") || null,
+              subject: pick(row, "Subject", "subject") || null,
+              marks,
+              difficulty: pick(row, "Difficulty", "difficulty") || "Medium",
             };
           });
         }}
@@ -191,12 +195,15 @@ function QuestionBankPage() {
         commit={async (valid, onProgress) => {
           for (let index = 0; index < valid.length; index += 500) {
             const batch = valid.slice(index, index + 500);
-            await saveBankQuestions(
-              batch.map(({ _row, _file, errors: _errors, duplicate: _duplicate, ...question }) => question),
+            await saveStandaloneQuestionBank(
+              batch.map(
+                ({ _row, _file, errors: _errors, duplicate: _duplicate, ...question }) => question,
+              ),
             );
             onProgress?.(Math.min(index + 500, valid.length));
           }
-          await queryClient.invalidateQueries({ queryKey: ["questions"] });
+          await queryClient.invalidateQueries({ queryKey: ["standalone-question-bank"] });
+          await queryClient.invalidateQueries({ queryKey: ["standalone-question-bank-facets"] });
           return `Imported ${valid.length} questions.`;
         }}
       />
