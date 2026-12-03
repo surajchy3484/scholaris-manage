@@ -17,6 +17,7 @@ import { Route as ClickerRouteImport } from './routes/clicker'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as OverallReportRouteImport } from './routes/overall-report'
+import { Route as QuestionBankRouteImport } from './routes/question-bank'
 import { Route as QuestionsRouteImport } from './routes/questions'
 import { Route as SchoolDashboardRouteImport } from './routes/school-dashboard'
 import { Route as SessionStatusRouteImport } from './routes/session-status'
@@ -71,6 +72,11 @@ const McpRoute = McpRouteImport.update({
 const OverallReportRoute = OverallReportRouteImport.update({
   id: '/overall-report',
   path: '/overall-report',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QuestionBankRoute = QuestionBankRouteImport.update({
+  id: '/question-bank',
+  path: '/question-bank',
   getParentRoute: () => rootRouteImport,
 } as any)
 const QuestionsRoute = QuestionsRouteImport.update({
@@ -162,6 +168,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
   '/overall-report': typeof OverallReportRoute
+  '/question-bank': typeof QuestionBankRoute
   '/questions': typeof QuestionsRoute
   '/school-dashboard': typeof SchoolDashboardRoute
   '/session-status': typeof SessionStatusRoute
@@ -187,6 +194,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
   '/overall-report': typeof OverallReportRoute
+  '/question-bank': typeof QuestionBankRoute
   '/questions': typeof QuestionsRoute
   '/school-dashboard': typeof SchoolDashboardRoute
   '/session-status': typeof SessionStatusRoute
@@ -213,6 +221,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
   '/overall-report': typeof OverallReportRoute
+  '/question-bank': typeof QuestionBankRoute
   '/questions': typeof QuestionsRoute
   '/school-dashboard': typeof SchoolDashboardRoute
   '/session-status': typeof SessionStatusRoute
@@ -240,6 +249,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/mcp'
     | '/overall-report'
+    | '/question-bank'
     | '/questions'
     | '/school-dashboard'
     | '/session-status'
@@ -265,6 +275,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/mcp'
     | '/overall-report'
+    | '/question-bank'
     | '/questions'
     | '/school-dashboard'
     | '/session-status'
@@ -290,6 +301,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/mcp'
     | '/overall-report'
+    | '/question-bank'
     | '/questions'
     | '/school-dashboard'
     | '/session-status'
@@ -316,6 +328,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   McpRoute: typeof McpRoute
   OverallReportRoute: typeof OverallReportRoute
+  QuestionBankRoute: typeof QuestionBankRoute
   QuestionsRoute: typeof QuestionsRoute
   SchoolDashboardRoute: typeof SchoolDashboardRoute
   SessionStatusRoute: typeof SessionStatusRoute
@@ -389,6 +402,13 @@ declare module '@tanstack/react-router' {
       path: '/overall-report'
       fullPath: '/overall-report'
       preLoaderRoute: typeof OverallReportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/question-bank': {
+      id: '/question-bank'
+      path: '/question-bank'
+      fullPath: '/question-bank'
+      preLoaderRoute: typeof QuestionBankRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/questions': {
@@ -508,6 +528,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   McpRoute: McpRoute,
   OverallReportRoute: OverallReportRoute,
+  QuestionBankRoute: QuestionBankRoute,
   QuestionsRoute: QuestionsRoute,
   SchoolDashboardRoute: SchoolDashboardRoute,
   SessionStatusRoute: SessionStatusRoute,

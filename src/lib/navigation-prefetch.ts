@@ -13,12 +13,17 @@ export async function prefetchSidebarData(client: QueryClient, path: string) {
   } else if (path === "/exam-report" || path === "/overall-report") {
     const { examDataQueryOptions } = await import("./exam");
     if (sameContext()) await client.prefetchQuery(examDataQueryOptions());
-  } else if (path === "/assessments" || path === "/questions" || path === "/clicker") {
+  } else if (
+    path === "/assessments" ||
+    path === "/questions" ||
+    path === "/question-bank" ||
+    path === "/clicker"
+  ) {
     const { masterPageQueryOptions, initialMasterPageArgs } = await import("./master-page-query");
     const table =
       path === "/assessments"
         ? "assessments"
-        : path === "/questions"
+        : path === "/questions" || path === "/question-bank"
           ? "questions"
           : "clicker_records";
     if (sameContext())

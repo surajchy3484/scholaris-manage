@@ -4,6 +4,7 @@ import { useEffect, useState, useRef, type SyntheticEvent } from "react";
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import {
   BarChart3,
+  BookOpen,
   CalendarCheck,
   ChevronDown,
   ClipboardList,
@@ -254,18 +255,32 @@ export function AppSidebar() {
               )}
 
               {can("questions") && (
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    asChild
-                    isActive={pathname.startsWith("/questions")}
-                    tooltip="Question Bank"
-                  >
-                    <Link to="/questions" onClick={close}>
-                      <HelpCircle />
-                      <span>Question Bank</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
+                <>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={pathname.startsWith("/questions")}
+                      tooltip="Question Master"
+                    >
+                      <Link to="/questions" onClick={close}>
+                        <HelpCircle />
+                        <span>Question Master</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={pathname.startsWith("/question-bank")}
+                      tooltip="Question Bank"
+                    >
+                      <Link to="/question-bank" onClick={close}>
+                        <BookOpen />
+                        <span>Question Bank</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </>
               )}
 
               {can("session_status") && (

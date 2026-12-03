@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Keep AI Gateway prompts and provider calls in server-only `*.server.ts` modules, with authenticated `*.functions.ts` wrappers; this keeps credentials and prompts out of browser code.
+- Keep Question Master at `/questions` and Question Bank at `/question-bank`; they are focused views over the same shared question data and use the same permission module to avoid duplicate records and access drift.
