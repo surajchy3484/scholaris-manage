@@ -341,14 +341,14 @@ export function MainDashboard() {
                 value: d.kpis.clusters,
                 note: `Of ${d.kpis.totalClusters} organizational clusters · selected scope`,
                 cardClass:
-                  "border-indigo-200 bg-indigo-50/50 dark:border-indigo-900 dark:bg-indigo-950/30",
+                  "border-indigo-300 bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/60",
                 valueClass: "text-indigo-700 dark:text-indigo-300",
               },
               {
                 label: "Total REAP Centres",
                 value: TOTAL_REAP_CENTRES,
                 note: "Organization-wide · separate from clusters",
-                cardClass: "border-blue-200 bg-blue-50/50 dark:border-blue-900 dark:bg-blue-950/30",
+                cardClass: "border-blue-300 bg-blue-100 dark:border-blue-800 dark:bg-blue-950/60",
                 valueClass: "text-blue-700 dark:text-blue-300",
               },
               {
@@ -356,7 +356,7 @@ export function MainDashboard() {
                 value: d.kpis.students,
                 note: "Selected academic-year roster",
                 cardClass:
-                  "border-amber-200 bg-amber-50/50 dark:border-amber-900 dark:bg-amber-950/30",
+                  "border-amber-300 bg-amber-100 dark:border-amber-800 dark:bg-amber-950/60",
                 valueClass: "text-amber-700 dark:text-amber-300",
               },
               {
@@ -364,7 +364,7 @@ export function MainDashboard() {
                 value: d.sessionsAllowed ? d.kpis.completed : "—",
                 note: "School / class / division deliveries",
                 cardClass:
-                  "border-emerald-200 bg-emerald-50/50 dark:border-emerald-900 dark:bg-emerald-950/30",
+                  "border-emerald-300 bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/60",
                 valueClass: "text-emerald-700 dark:text-emerald-300",
               },
             ].map(({ label, value, note, cardClass, valueClass }) => (
