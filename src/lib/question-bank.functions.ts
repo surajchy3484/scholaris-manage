@@ -192,6 +192,85 @@ export const writeUniversalQuestions = createServerFn({ method: "POST" })
     if (r.error) fail(r.error);
     return { ok: true };
   });
+
+/**
+ * Question Bank is intentionally separate from Question Master. These handlers
+ * only read/write question_bank_uploads and must never fall back to shared
+ * questions, assessments, or exam_types.
+ */
+export const listStandaloneQuestionBank = createServerFn({ method: "POST" })
+  .validator((d: unknown) =>
+    token
+      .extend({
+        examType: z.string().max(80).default(""),
+        className: z.string().max(40).default(""),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data }) => {
+    await requirePermission(data.token, "questions", "view");
+    const db = await adminDb();
+    let query = db
+      .from("question_bank_uploads")
+      .select("*")
+      .order("exam_type")
+      .order("class")
+      .order("question_no")
+      .order("id");
+    if (data.examType) query = query.eq("exam_type", exam.parse(data.examType));
+    if (data.className) query = query.eq("class", klass.parse(data.className));
+    const { data: rows, error } = await query;
+    if (error) {
+      if (isMissingDatabaseObject(error))
+        throw new Error("Standalone Question Bank needs its database migration.");
+      if (error.code === "42501") throw new Error("Question Bank access is not configured.");
+      throw error;
+    }
+    return rows ?? [];
+  });
+
+export const listStandaloneQuestionBankFacets = createServerFn({ method: "POST" })
+  .validator((d: unknown) => token.parse(d))
+  .handler(async ({ data }) => {
+    await requirePermission(data.token, "questions", "view");
+    const db = await adminDb();
+    const { data: rows, error } = await db
+      .from("question_bank_uploads")
+      .select("exam_type,class")
+      .order("exam_type")
+      .order("class");
+    if (error) {
+      if (isMissingDatabaseObject(error))
+        throw new Error("Standalone Question Bank needs its database migration.");
+      throw error;
+    }
+    return {
+      examTypes: [...new Set((rows ?? []).map((row) => row.exam_type))],
+      classes: [...new Set((rows ?? []).map((row) => row.class))],
+    };
+  });
+
+export const writeStandaloneQuestionBank = createServerFn({ method: "POST" })
+  .validator((d: unknown) =>
+    token.extend({ rows: z.array(z.record(z.unknown())).min(1).max(500) }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    await requirePermission(data.token, "questions", "add");
+    const rows = data.rows.map((row) => question.parse(row));
+    const db = await adminDb();
+    const { error } = await db.from("question_bank_uploads").insert(rows);
+    if (error) {
+      if (error.code === "23505")
+        throw new Error(
+          "This Exam Type + Class + Question Number already exists in Question Bank.",
+        );
+      if (isMissingDatabaseObject(error))
+        throw new Error("Standalone Question Bank needs its database migration.");
+      throw error;
+    }
+    return { ok: true };
+  });
+
 export const legacyQuestionIssues = createServerFn({ method: "POST" })
   .validator((d: unknown) => token.parse(d))
   .handler(async ({ data }) => {

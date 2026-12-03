@@ -3,7 +3,10 @@ import { getAcademicYear } from "./academic-year";
 import {
   listExamTypes,
   listUniversalQuestions,
+  listStandaloneQuestionBank,
+  listStandaloneQuestionBankFacets,
   writeUniversalQuestions,
+  writeStandaloneQuestionBank,
   manageExamType,
   legacyQuestionIssues,
   promoteLegacySet,
@@ -49,6 +52,12 @@ export const fetchBankQuestions = (examType = "", className = "") =>
   listUniversalQuestions({
     data: { token: getAccessToken(), academicYear: getAcademicYear(), examType, className },
   });
+export const fetchStandaloneQuestionBank = (examType = "", className = "") =>
+  listStandaloneQuestionBank({
+    data: { token: getAccessToken(), examType, className },
+  });
+export const fetchStandaloneQuestionBankFacets = () =>
+  listStandaloneQuestionBankFacets({ data: { token: getAccessToken() } });
 export const saveBankQuestions = (rows: Record<string, unknown>[], ids: string[] = []) =>
   writeUniversalQuestions({
     data: {
@@ -59,6 +68,8 @@ export const saveBankQuestions = (rows: Record<string, unknown>[], ids: string[]
       ids,
     },
   });
+export const saveStandaloneQuestionBank = (rows: Record<string, unknown>[]) =>
+  writeStandaloneQuestionBank({ data: { token: getAccessToken(), rows } });
 export async function deleteBankQuestions(ids: string[]) {
   for (let start = 0; start < ids.length; start += 500)
     await writeUniversalQuestions({

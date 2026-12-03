@@ -774,6 +774,57 @@ export type Database = {
             referencedColumns: ["name"]
           },
         ]
+      },
+      question_bank_uploads: {
+        Row: {
+          chapter: string | null
+          class: string
+          correct_answer: string
+          created_at: string
+          difficulty: string
+          exam_type: string
+          id: string
+          marks: number
+          parameter: string | null
+          question_no: number
+          question_text: string | null
+          subject: string | null
+          topic: string | null
+          updated_at: string
+        }
+        Insert: {
+          chapter?: string | null
+          class: string
+          correct_answer: string
+          created_at?: string
+          difficulty?: string
+          exam_type: string
+          id?: string
+          marks?: number
+          parameter?: string | null
+          question_no: number
+          question_text?: string | null
+          subject?: string | null
+          topic?: string | null
+          updated_at?: string
+        }
+        Update: {
+          chapter?: string | null
+          class?: string
+          correct_answer?: string
+          created_at?: string
+          difficulty?: string
+          exam_type?: string
+          id?: string
+          marks?: number
+          parameter?: string | null
+          question_no?: number
+          question_text?: string | null
+          subject?: string | null
+          topic?: string | null
+          updated_at?: string
+        }
+        Relationships: []
       }
       question_bank_migration_issues: {
         Row: {
