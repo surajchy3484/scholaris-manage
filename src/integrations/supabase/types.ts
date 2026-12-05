@@ -826,6 +826,61 @@ export type Database = {
         }
         Relationships: []
       }
+      question_bank_questions: {
+        Row: {
+          class: string
+          correct_answer: string
+          created_at: string
+          difficulty: string
+          exam_type: string
+          id: string
+          language: string
+          marks: number
+          option_display: string
+          options: string
+          question_no: number | null
+          tags: string
+          text: string
+          type: string
+          updated_at: string
+        }
+        Insert: {
+          class: string
+          correct_answer: string
+          created_at?: string
+          difficulty?: string
+          exam_type: string
+          id?: string
+          language: string
+          marks?: number
+          option_display?: string
+          options?: string
+          question_no?: number | null
+          tags?: string
+          text: string
+          type: string
+          updated_at?: string
+        }
+        Update: {
+          class?: string
+          correct_answer?: string
+          created_at?: string
+          difficulty?: string
+          exam_type?: string
+          id?: string
+          language?: string
+          marks?: number
+          option_display?: string
+          options?: string
+          question_no?: number | null
+          tags?: string
+          text?: string
+          type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+
       question_bank_migration_issues: {
         Row: {
           assessment_id: string

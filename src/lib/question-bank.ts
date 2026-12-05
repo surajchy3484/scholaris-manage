@@ -7,6 +7,10 @@ import {
   listStandaloneQuestionBankFacets,
   writeUniversalQuestions,
   writeStandaloneQuestionBank,
+  listScopedQuestionBank,
+  createScopedQuestionBankQuestions,
+  updateScopedQuestionBankQuestion,
+  deleteScopedQuestionBankQuestion,
   manageExamType,
   legacyQuestionIssues,
   promoteLegacySet,
@@ -70,6 +74,35 @@ export const saveBankQuestions = (rows: Record<string, unknown>[], ids: string[]
   });
 export const saveStandaloneQuestionBank = (rows: Record<string, unknown>[]) =>
   writeStandaloneQuestionBank({ data: { token: getAccessToken(), rows } });
+export type ScopedQuestion = {
+  id: string;
+  exam_type: string;
+  class: string;
+  language: "English" | "Hindi" | "Marathi";
+  text: string;
+  options: string;
+  correct_answer: string;
+  type: "mcq" | "multiple_select" | "true_false";
+  difficulty: string;
+  marks: number;
+  tags: string;
+  option_display: string;
+  question_no: number | null;
+  created_at: string;
+  updated_at: string;
+};
+export type ScopedQuestionInput = Omit<ScopedQuestion, "id" | "created_at" | "updated_at">;
+export const fetchScopedQuestionBank = (
+  examType: string,
+  className: string,
+  language: ScopedQuestion["language"],
+) => listScopedQuestionBank({ data: { token: getAccessToken(), examType, className, language } });
+export const createScopedQuestions = (rows: ScopedQuestionInput[]) =>
+  createScopedQuestionBankQuestions({ data: { token: getAccessToken(), rows } });
+export const updateScopedQuestion = (id: string, row: ScopedQuestionInput) =>
+  updateScopedQuestionBankQuestion({ data: { token: getAccessToken(), id, row } });
+export const deleteScopedQuestion = (id: string) =>
+  deleteScopedQuestionBankQuestion({ data: { token: getAccessToken(), id } });
 export async function deleteBankQuestions(ids: string[]) {
   for (let start = 0; start < ids.length; start += 500)
     await writeUniversalQuestions({

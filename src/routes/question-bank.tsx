@@ -1,6 +1,7 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Pencil, Trash2 } from "lucide-react";
 
 import { DataGrid, type GridColumn } from "@/components/data-grid";
 import { Button } from "@/components/ui/button";
@@ -8,16 +9,64 @@ import { Input } from "@/components/ui/input";
 import { RequireModule } from "@/components/require-module";
 import { SheetImportDialog, pick, type ParsedBase } from "@/components/master/sheet-import-dialog";
 import { useAuth } from "@/lib/auth";
-import { QUESTION_SAMPLE } from "@/lib/sample-templates";
 import {
-  bankKey,
-  fetchStandaloneQuestionBank,
-  fetchStandaloneQuestionBankFacets,
-  normalizeClass,
-  normalizeExam,
-  saveStandaloneQuestionBank,
-  type BankQuestion,
+  createScopedQuestions,
+  deleteScopedQuestion,
+  fetchScopedQuestionBank,
+  updateScopedQuestion,
+  type ScopedQuestion,
+  type ScopedQuestionInput,
 } from "@/lib/question-bank";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+
+const EXAM_TYPES = ["ICA", "MCA", "FCA"] as const;
+const CLASSES = ["5", "6", "7", "8", "9"] as const;
+const LANGUAGES = ["English", "Hindi", "Marathi"] as const;
+const QUESTION_TYPES = ["mcq", "multiple_select", "true_false"] as const;
+type Language = (typeof LANGUAGES)[number];
+type QuestionType = (typeof QUESTION_TYPES)[number];
+
+type BankScope = {
+  examType: (typeof EXAM_TYPES)[number];
+  className: (typeof CLASSES)[number];
+  language: Language;
+};
+
+type ParsedQuestion = ParsedBase & ScopedQuestionInput;
+
+const QUESTION_BANK_SAMPLE = {
+  fileName: "question-bank-template.xlsx",
+  sheetName: "Question Bank",
+  rows: [
+    {
+      text: "What is 2 + 2?",
+      options: "3|4|5|6",
+      correct_answer: "1",
+      type: "mcq",
+      difficulty: "Easy",
+      marks: 1,
+      tags: "arithmetic|addition",
+      option_display: "vertical",
+    },
+    {
+      text: "Select the prime numbers.",
+      options: "2|3|4|5",
+      correct_answer: "0,1,3",
+      type: "multiple_select",
+      difficulty: "Medium",
+      marks: 2,
+      tags: "numbers",
+      option_display: "vertical",
+    },
+  ],
+};
 
 export const Route = createFileRoute("/question-bank")({
   head: () => ({
@@ -25,15 +74,8 @@ export const Route = createFileRoute("/question-bank")({
       { title: "Question Bank — SchoolRise" },
       {
         name: "description",
-        content: "Upload and filter standalone Question Bank records by class and exam type.",
+        content: "Manage separate Question Banks by Exam Type, Class, and Language.",
       },
-      { property: "og:title", content: "Question Bank — SchoolRise" },
-      {
-        property: "og:description",
-        content: "Browse and upload standalone questions by class and exam type.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: () => (
@@ -43,170 +85,496 @@ export const Route = createFileRoute("/question-bank")({
   ),
 });
 
-type ParsedQuestion = ParsedBase & Omit<BankQuestion, "id" | "created_at" | "updated_at">;
+function validateAnswer(value: string, type: QuestionType, options: string) {
+  const errors: string[] = [];
+  const answers = value
+    .split(",")
+    .map((part) => Number(part.trim()))
+    .filter((part) => Number.isFinite(part));
+  const optionCount = options ? options.split("|").length : 0;
+  if (!/^\d+(,\d+)*$/.test(value)) errors.push("correct_answer must use zero-based index values");
+  if (type === "mcq" && answers.length !== 1) errors.push("MCQ requires one correct index");
+  if (type === "multiple_select" && answers.length < 1)
+    errors.push("Multiple-select requires at least one correct index");
+  if (type === "true_false" && answers.some((answer) => answer < 0 || answer > 1))
+    errors.push("True/false index must be 0 or 1");
+  if (type !== "true_false" && optionCount < 2) errors.push("At least two options are required");
+  if (type !== "true_false" && answers.some((answer) => answer < 0 || answer >= optionCount))
+    errors.push("Correct index is outside the options list");
+  if (new Set(answers).size !== answers.length) errors.push("Correct indexes must be unique");
+  return errors;
+}
 
 function QuestionBankPage() {
   const queryClient = useQueryClient();
   const { can } = useAuth();
-  const [exam, setExam] = useState("");
-  const [classFilter, setClassFilter] = useState("");
+  const [scope, setScope] = useState<BankScope | null>(null);
+  const [selection, setSelection] = useState<Partial<BankScope>>({});
   const [importOpen, setImportOpen] = useState(false);
-  const facets = useQuery({
-    queryKey: ["standalone-question-bank-facets"],
-    queryFn: fetchStandaloneQuestionBankFacets,
-  });
-  const list = useQuery({
-    queryKey: ["standalone-question-bank", exam, classFilter],
-    queryFn: () => fetchStandaloneQuestionBank(exam, classFilter),
-  });
+  const [typeFilter, setTypeFilter] = useState("");
+  const [difficultyFilter, setDifficultyFilter] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [draft, setDraft] = useState<ScopedQuestionInput | null>(null);
+  const [saving, setSaving] = useState(false);
 
-  const columns = useMemo<GridColumn<BankQuestion>[]>(
+  const list = useQuery({
+    queryKey: ["scoped-question-bank", scope?.examType, scope?.className, scope?.language],
+    queryFn: () => fetchScopedQuestionBank(scope!.examType, scope!.className, scope!.language),
+    enabled: scope !== null,
+  });
+  const rows = useMemo(() => (list.data ?? []) as ScopedQuestion[], [list.data]);
+  const removeQuestion = useCallback(
+    async (id: string) => {
+      if (!window.confirm("Delete this question? This cannot be undone.")) return;
+      try {
+        await deleteScopedQuestion(id);
+        await queryClient.invalidateQueries({ queryKey: ["scoped-question-bank"] });
+      } catch (error) {
+        window.alert(error instanceof Error ? error.message : "Could not delete question");
+      }
+    },
+    [queryClient],
+  );
+  const visibleRows = useMemo(
+    () =>
+      rows.filter(
+        (row) =>
+          (!typeFilter || row.type === typeFilter) &&
+          (!difficultyFilter || row.difficulty === difficultyFilter),
+      ),
+    [difficultyFilter, rows, typeFilter],
+  );
+  const difficulties = [...new Set(rows.map((row) => row.difficulty))].sort();
+
+  const columns = useMemo<GridColumn<ScopedQuestion>[]>(
     () => [
-      { key: "exam_type", label: "Exam Type", value: (row) => row.exam_type },
-      { key: "class", label: "Class", value: (row) => row.class },
-      { key: "question_no", label: "Question Number", value: (row) => row.question_no },
-      { key: "question_text", label: "Question", value: (row) => row.question_text ?? "" },
-      { key: "correct_answer", label: "Answer Key", value: (row) => row.correct_answer },
-      { key: "subject", label: "Subject", value: (row) => row.subject ?? "" },
-      { key: "parameter", label: "Parameter", value: (row) => row.parameter ?? "" },
-      { key: "chapter", label: "Chapter", value: (row) => row.chapter ?? "" },
-      { key: "topic", label: "Topic", value: (row) => row.topic ?? "" },
-      { key: "marks", label: "Marks", value: (row) => row.marks },
-      { key: "difficulty", label: "Difficulty", value: (row) => row.difficulty },
+      { key: "text", label: "text", value: (row) => row.text },
+      { key: "options", label: "options", value: (row) => row.options },
+      { key: "correct_answer", label: "correct_answer", value: (row) => row.correct_answer },
+      { key: "type", label: "type", value: (row) => row.type },
+      { key: "difficulty", label: "difficulty", value: (row) => row.difficulty },
+      { key: "marks", label: "marks", value: (row) => row.marks },
+      { key: "tags", label: "tags", value: (row) => row.tags },
+      { key: "option_display", label: "option_display", value: (row) => row.option_display },
+      {
+        key: "actions",
+        label: "Actions",
+        value: () => "",
+        render: (row) => (
+          <div className="flex items-center gap-1">
+            {can("questions", "edit") && (
+              <Button
+                size="sm"
+                variant="ghost"
+                aria-label={`Edit question ${row.id}`}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setEditingId(row.id);
+                  setDraft(toInput(row));
+                }}
+              >
+                <Pencil className="h-4 w-4" />
+              </Button>
+            )}
+            {can("questions", "delete") && (
+              <Button
+                size="sm"
+                variant="ghost"
+                aria-label={`Delete question ${row.id}`}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  void removeQuestion(row.id);
+                }}
+              >
+                <Trash2 className="h-4 w-4 text-destructive" />
+              </Button>
+            )}
+          </div>
+        ),
+      },
     ],
-    [],
+    [can, removeQuestion],
   );
 
+  function openNewQuestion() {
+    if (!scope) return;
+    setEditingId(null);
+    setDraft({
+      exam_type: scope.examType,
+      class: scope.className,
+      language: scope.language,
+      text: "",
+      options: "",
+      correct_answer: "0",
+      type: "mcq",
+      difficulty: "Medium",
+      marks: 1,
+      tags: "",
+      option_display: "vertical",
+      question_no: null,
+    });
+  }
+
+  async function saveQuestion() {
+    if (!draft) return;
+    setSaving(true);
+    try {
+      if (editingId) await updateScopedQuestion(editingId, draft);
+      else await createScopedQuestions([draft]);
+      setDraft(null);
+      setEditingId(null);
+      await queryClient.invalidateQueries({ queryKey: ["scoped-question-bank"] });
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : "Could not save question");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (!scope) {
+    return (
+      <main className="mx-auto max-w-3xl space-y-6 px-3 py-10 sm:px-6">
+        <header>
+          <h1 className="font-display text-3xl font-bold">Question Bank</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Select the exact bank to open. Questions from other Exam Types, Classes, or Languages
+            will not be shown.
+          </p>
+        </header>
+        <section className="grid gap-5 rounded-2xl border bg-card p-6 shadow-sm sm:grid-cols-3">
+          <ScopeSelect
+            label="Exam Type"
+            value={selection.examType ?? ""}
+            options={EXAM_TYPES}
+            onChange={(value) =>
+              setSelection((current) => ({ ...current, examType: value as BankScope["examType"] }))
+            }
+          />
+          <ScopeSelect
+            label="Class"
+            value={selection.className ?? ""}
+            options={CLASSES}
+            onChange={(value) =>
+              setSelection((current) => ({
+                ...current,
+                className: value as BankScope["className"],
+              }))
+            }
+          />
+          <ScopeSelect
+            label="Language"
+            value={selection.language ?? ""}
+            options={LANGUAGES}
+            onChange={(value) =>
+              setSelection((current) => ({ ...current, language: value as Language }))
+            }
+          />
+          <div className="sm:col-span-3">
+            <Button
+              disabled={!selection.examType || !selection.className || !selection.language}
+              onClick={() => setScope(selection as BankScope)}
+            >
+              Continue
+            </Button>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
   return (
-    <main className="mx-auto max-w-7xl space-y-4 px-3 py-6 sm:px-6">
-      <header>
-        <h1 className="font-display text-3xl font-bold">Question Bank</h1>
-        <p className="text-sm text-muted-foreground">
-          Import and view standalone questions. Filter only by class and exam type.
-        </p>
+    <main className="mx-auto max-w-[1600px] space-y-4 px-3 py-6 sm:px-6">
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="font-display text-3xl font-bold">Question Bank</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {scope.examType} · Class {scope.className} · {scope.language}
+          </p>
+        </div>
+        <Button variant="outline" onClick={() => setScope(null)}>
+          Change selection
+        </Button>
       </header>
       {list.error && (
-        <p role="alert" className="text-destructive">
+        <p className="text-destructive" role="alert">
           {list.error.message}
         </p>
       )}
       <DataGrid
-        title="Uploaded question records"
-        description={`${(list.data?.length ?? 0).toLocaleString()} questions`}
-        rows={list.data ?? []}
+        title={`${scope.examType} · Class ${scope.className} · ${scope.language}`}
+        description={`${visibleRows.length.toLocaleString()} questions`}
+        rows={visibleRows}
         columns={columns}
         getId={(row) => row.id}
-        filename="question-bank"
+        filename={`question-bank-${scope.examType}-${scope.className}-${scope.language}`}
         loading={list.isLoading}
         filters={
           <>
             <select
-              aria-label="Exam Type filter"
+              aria-label="Question type filter"
               className="rounded border bg-background p-2"
-              value={exam}
-              onChange={(event) => setExam(event.target.value)}
+              value={typeFilter}
+              onChange={(event) => setTypeFilter(event.target.value)}
             >
-              <option value="">All Exam Types</option>
-              {facets.data?.examTypes.map((type) => (
+              <option value="">All types</option>
+              {QUESTION_TYPES.map((type) => (
                 <option key={type} value={type}>
                   {type}
                 </option>
               ))}
             </select>
-            <Input
-              aria-label="Class filter"
-              className="w-36"
-              placeholder="All classes"
-              value={classFilter}
-              onChange={(event) => setClassFilter(normalizeClass(event.target.value))}
-            />
+            <select
+              aria-label="Difficulty filter"
+              className="rounded border bg-background p-2"
+              value={difficultyFilter}
+              onChange={(event) => setDifficultyFilter(event.target.value)}
+            >
+              <option value="">All difficulties</option>
+              {difficulties.map((difficulty) => (
+                <option key={difficulty} value={difficulty}>
+                  {difficulty}
+                </option>
+              ))}
+            </select>
           </>
         }
         toolbar={
-          can("questions", "add") ? (
-            <Button onClick={() => setImportOpen(true)}>Import questions</Button>
-          ) : null
+          <>
+            {can("questions", "add") && <Button onClick={openNewQuestion}>Add Question</Button>}
+            {can("questions", "add") && (
+              <Button variant="outline" onClick={() => setImportOpen(true)}>
+                Upload Excel/CSV
+              </Button>
+            )}
+          </>
         }
+        emptyMessage="No questions exist in this Exam Type, Class, and Language bank."
       />
       <SheetImportDialog<ParsedQuestion>
         open={importOpen}
         onOpenChange={setImportOpen}
-        title="Import Question Bank"
-        sample={QUESTION_SAMPLE}
-        description="Required: Exam Type, Class, Question Number and Correct Answer Key. Optional: Question, Subject, Parameter, Chapter, Topic, Marks and Difficulty."
+        title={`Upload ${scope.examType} · Class ${scope.className} · ${scope.language}`}
+        sample={QUESTION_BANK_SAMPLE}
+        description="Use the exact columns: text, options, correct_answer, type, difficulty, marks, tags, option_display. Separate options with | and use zero-based correct indexes."
         parse={async (raw) => {
-          const existing = new Set(
-            (await fetchStandaloneQuestionBank()).map((question) =>
-              bankKey(question.exam_type, question.class, question.question_no),
-            ),
-          );
+          const existing = new Set(rows.map((row) => row.text.trim().toLowerCase()));
           const seen = new Set<string>();
           return raw.map((row, index) => {
-            const exam_type = normalizeExam(pick(row, "Exam Type", "exam_type") || exam);
-            const className = normalizeClass(pick(row, "Class") || classFilter);
-            const question_no = Number(pick(row, "Question Number", "Question No", "question_no"));
-            const correct_answer = pick(
-              row,
-              "Correct Answer Key",
-              "Correct Ans",
-              "Correct Answer",
-              "correct_answer",
-              "Answer",
-            )
-              .trim()
-              .toUpperCase();
-            const marks = Number(pick(row, "Marks", "mark") || 1);
-            const key = bankKey(exam_type, className, question_no);
+            const text = pick(row, "text");
+            const options = pick(row, "options");
+            const type = pick(row, "type").toLowerCase() as QuestionType;
+            const correct_answer = pick(row, "correct_answer");
+            const marks = Number(pick(row, "marks") || 1);
             const errors: string[] = [];
-            if (!exam_type) errors.push("Exam Type required");
-            if (!className) errors.push("Class required");
-            if (!Number.isInteger(question_no) || question_no < 1 || question_no > 10000)
-              errors.push("Invalid question number");
-            if (!/^[ABCD]$/.test(correct_answer)) errors.push("Answer key must be A/B/C/D");
+            if (!text) errors.push("text is required");
+            if (!QUESTION_TYPES.includes(type))
+              errors.push("type must be mcq, multiple_select, or true_false");
             if (!Number.isFinite(marks) || marks <= 0)
-              errors.push("Marks must be greater than zero");
-            const duplicate = existing.has(key) || seen.has(key);
-            if (duplicate) errors.push("Duplicate key — skipped");
-            seen.add(key);
+              errors.push("marks must be greater than zero");
+            errors.push(...validateAnswer(correct_answer, type, options));
+            const duplicateKey = text.trim().toLowerCase();
+            const duplicate = Boolean(
+              duplicateKey && (existing.has(duplicateKey) || seen.has(duplicateKey)),
+            );
+            if (duplicate) errors.push("Duplicate question text in this bank");
+            if (duplicateKey) seen.add(duplicateKey);
             return {
               _row: index + 2,
               errors,
               duplicate,
-              exam_type,
-              class: className,
-              question_no,
+              exam_type: scope.examType,
+              class: scope.className,
+              language: scope.language,
+              text,
+              options,
               correct_answer,
-              question_text: pick(row, "Question", "Question Text", "question_text") || null,
-              parameter: pick(row, "Parameter", "parameter") || null,
-              chapter: pick(row, "Chapter", "chapter") || null,
-              topic: pick(row, "Topic", "topic") || null,
-              subject: pick(row, "Subject", "subject") || null,
+              type,
+              difficulty: pick(row, "difficulty") || "Medium",
               marks,
-              difficulty: pick(row, "Difficulty", "difficulty") || "Medium",
-            };
+              tags: pick(row, "tags"),
+              option_display: pick(row, "option_display") || "vertical",
+              question_no: null,
+            } as ParsedQuestion;
           });
         }}
         columns={[
-          { label: "Exam Type", get: (row) => row.exam_type },
-          { label: "Class", get: (row) => row.class },
-          { label: "Question Number", get: (row) => row.question_no },
-          { label: "Answer", get: (row) => row.correct_answer },
+          { label: "text", get: (row) => row.text },
+          { label: "options", get: (row) => row.options },
+          { label: "correct_answer", get: (row) => row.correct_answer },
+          { label: "type", get: (row) => row.type },
+          { label: "difficulty", get: (row) => row.difficulty },
+          { label: "marks", get: (row) => row.marks },
+          { label: "tags", get: (row) => row.tags },
+          { label: "option_display", get: (row) => row.option_display },
         ]}
         commit={async (valid, onProgress) => {
           for (let index = 0; index < valid.length; index += 500) {
             const batch = valid.slice(index, index + 500);
-            await saveStandaloneQuestionBank(
+            await createScopedQuestions(
               batch.map(
                 ({ _row, _file, errors: _errors, duplicate: _duplicate, ...question }) => question,
               ),
             );
             onProgress?.(Math.min(index + 500, valid.length));
           }
-          await queryClient.invalidateQueries({ queryKey: ["standalone-question-bank"] });
-          await queryClient.invalidateQueries({ queryKey: ["standalone-question-bank-facets"] });
-          return `Imported ${valid.length} questions.`;
+          await queryClient.invalidateQueries({ queryKey: ["scoped-question-bank"] });
+          return `Imported ${valid.length} questions into ${scope.examType} · Class ${scope.className} · ${scope.language}.`;
         }}
       />
+      <QuestionEditorDialog
+        open={draft !== null}
+        draft={draft}
+        editing={editingId !== null}
+        saving={saving}
+        onChange={setDraft}
+        onClose={() => setDraft(null)}
+        onSave={() => void saveQuestion()}
+      />
     </main>
+  );
+}
+
+function ScopeSelect({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  options: readonly string[];
+  onChange: (value: string) => void;
+}) {
+  return (
+    <label className="grid gap-1 text-sm font-medium">
+      {label}
+      <select
+        required
+        className="rounded-lg border bg-background p-2.5"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      >
+        <option value="">Select {label}</option>
+        {options.map((option) => (
+          <option key={option} value={option}>
+            {option}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+function toInput(row: ScopedQuestion): ScopedQuestionInput {
+  const { id: _id, created_at: _created, updated_at: _updated, ...input } = row;
+  return input;
+}
+
+function QuestionEditorDialog({
+  open,
+  draft,
+  editing,
+  saving,
+  onChange,
+  onClose,
+  onSave,
+}: {
+  open: boolean;
+  draft: ScopedQuestionInput | null;
+  editing: boolean;
+  saving: boolean;
+  onChange: (draft: ScopedQuestionInput | null) => void;
+  onClose: () => void;
+  onSave: () => void;
+}) {
+  if (!draft) return null;
+  const set = <K extends keyof ScopedQuestionInput>(key: K, value: ScopedQuestionInput[K]) =>
+    onChange({ ...draft, [key]: value });
+  return (
+    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent className="max-h-[92vh] max-w-2xl overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>{editing ? "Edit Question" : "Add Question"}</DialogTitle>
+          <DialogDescription>
+            {draft.exam_type} · Class {draft.class} · {draft.language}
+          </DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-4 py-2">
+          <label className="grid gap-1 text-sm font-medium">
+            Question text
+            <textarea
+              className="min-h-24 rounded-lg border bg-background p-2"
+              value={draft.text}
+              onChange={(event) => set("text", event.target.value)}
+            />
+          </label>
+          <label className="grid gap-1 text-sm font-medium">
+            Options{" "}
+            <Input
+              placeholder="Option A|Option B|Option C"
+              value={draft.options}
+              onChange={(event) => set("options", event.target.value)}
+            />
+          </label>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="grid gap-1 text-sm font-medium">
+              Correct answer index{" "}
+              <Input
+                value={draft.correct_answer}
+                onChange={(event) => set("correct_answer", event.target.value)}
+              />
+            </label>
+            <label className="grid gap-1 text-sm font-medium">
+              Question type{" "}
+              <select
+                className="rounded-lg border bg-background p-2"
+                value={draft.type}
+                onChange={(event) => set("type", event.target.value as QuestionType)}
+              >
+                {QUESTION_TYPES.map((type) => (
+                  <option key={type}>{type}</option>
+                ))}
+              </select>
+            </label>
+            <label className="grid gap-1 text-sm font-medium">
+              Difficulty{" "}
+              <Input
+                value={draft.difficulty}
+                onChange={(event) => set("difficulty", event.target.value)}
+              />
+            </label>
+            <label className="grid gap-1 text-sm font-medium">
+              Marks{" "}
+              <Input
+                type="number"
+                min="0.01"
+                step="0.01"
+                value={draft.marks}
+                onChange={(event) => set("marks", Number(event.target.value))}
+              />
+            </label>
+            <label className="grid gap-1 text-sm font-medium">
+              Tags{" "}
+              <Input value={draft.tags} onChange={(event) => set("tags", event.target.value)} />
+            </label>
+            <label className="grid gap-1 text-sm font-medium">
+              Option display{" "}
+              <Input
+                value={draft.option_display}
+                onChange={(event) => set("option_display", event.target.value)}
+              />
+            </label>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button disabled={saving || !draft.text.trim()} onClick={onSave}>
+            {saving ? "Saving…" : "Save Question"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
