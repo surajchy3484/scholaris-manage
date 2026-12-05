@@ -52,6 +52,7 @@ export function DataGrid<T>({
   rows,
   columns,
   getId,
+  initialPageSize = 25,
   loading,
   toolbar,
   filters,
@@ -67,6 +68,7 @@ export function DataGrid<T>({
   rows: T[];
   columns: GridColumn<T>[];
   getId: (row: T) => string;
+  initialPageSize?: number;
   loading?: boolean;
   toolbar?: ReactNode;
   filters?: ReactNode;
@@ -86,7 +88,7 @@ export function DataGrid<T>({
   const [localSort, localSetSort] = useState<string | null>(null);
   const [localDir, localSetDir] = useState<"asc" | "desc">("asc");
   const [localPage, localSetPage] = useState(0);
-  const [localSize, localSetSize] = useState(25);
+  const [localSize, localSetSize] = useState(initialPageSize);
   const [exporting, setExporting] = useState(false);
   const q = remote?.request.search ?? localQ,
     sortKey = remote?.request.sortKey ?? localSort,

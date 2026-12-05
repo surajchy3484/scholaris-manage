@@ -352,6 +352,7 @@ function QuestionBankPage() {
         rows={visibleRows}
         columns={columns}
         getId={(row) => row.id}
+        initialPageSize={100}
         selectedIds={exactScope ? selectedIds : undefined}
         onSelectedChange={exactScope ? setSelectedIds : undefined}
         filename={`question-bank-${scope.examType}-${scope.className}-${scope.language}`}
