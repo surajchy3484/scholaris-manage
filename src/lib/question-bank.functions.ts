@@ -391,6 +391,22 @@ export const deleteScopedQuestionBankQuestion = createServerFn({ method: "POST" 
     return { ok: true };
   });
 
+export const deleteScopedQuestionBankQuestions = createServerFn({ method: "POST" })
+  .validator((d: unknown) =>
+    token.extend({ ids: z.array(z.string().uuid()).min(1).max(500) }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    await requirePermission(data.token, "questions", "delete");
+    const db = await adminDb();
+    const { error } = await db.from("question_bank_questions").delete().in("id", data.ids);
+    if (error) {
+      if (isMissingDatabaseObject(error))
+        throw new Error("Question Bank needs its scoped database migration.");
+      throw error;
+    }
+    return { ok: true, deleted: data.ids.length };
+  });
+
 export const legacyQuestionIssues = createServerFn({ method: "POST" })
   .validator((d: unknown) => token.parse(d))
   .handler(async ({ data }) => {

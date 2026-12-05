@@ -12,6 +12,7 @@ import { useAuth } from "@/lib/auth";
 import {
   createScopedQuestions,
   deleteScopedQuestion,
+  deleteScopedQuestions,
   fetchScopedQuestionBank,
   updateScopedQuestion,
   type ScopedQuestion,
@@ -117,6 +118,7 @@ function QuestionBankPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState<ScopedQuestionInput | null>(null);
   const [saving, setSaving] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   const list = useQuery({
     queryKey: ["scoped-question-bank", scope?.examType, scope?.className, scope?.language],
@@ -134,6 +136,7 @@ function QuestionBankPage() {
       if (!window.confirm("Delete this question? This cannot be undone.")) return;
       try {
         await deleteScopedQuestion(id);
+        setSelectedIds((current) => current.filter((selectedId) => selectedId !== id));
         await queryClient.invalidateQueries({ queryKey: ["scoped-question-bank"] });
       } catch (error) {
         window.alert(error instanceof Error ? error.message : "Could not delete question");
@@ -170,7 +173,7 @@ function QuestionBankPage() {
         value: () => "",
         render: (row) => (
           <div className="flex items-center gap-1">
-            {can("questions", "edit") && (
+            {can("questions", "edit") && exactScope && (
               <Button
                 size="sm"
                 variant="ghost"
@@ -184,7 +187,7 @@ function QuestionBankPage() {
                 <Pencil className="h-4 w-4" />
               </Button>
             )}
-            {can("questions", "delete") && (
+            {can("questions", "delete") && exactScope && (
               <Button
                 size="sm"
                 variant="ghost"
@@ -201,7 +204,7 @@ function QuestionBankPage() {
         ),
       },
     ],
-    [can, removeQuestion],
+    [can, exactScope, removeQuestion],
   );
 
   function openNewQuestion() {
@@ -236,6 +239,23 @@ function QuestionBankPage() {
       window.alert(error instanceof Error ? error.message : "Could not save question");
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function deleteSelectedQuestions() {
+    if (!exactScope || selectedIds.length === 0) return;
+    if (
+      !window.confirm(
+        `Delete ${selectedIds.length} selected question${selectedIds.length === 1 ? "" : "s"}? This cannot be undone.`,
+      )
+    )
+      return;
+    try {
+      await deleteScopedQuestions(selectedIds);
+      setSelectedIds([]);
+      await queryClient.invalidateQueries({ queryKey: ["scoped-question-bank"] });
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : "Could not delete selected questions");
     }
   }
 
@@ -280,7 +300,10 @@ function QuestionBankPage() {
           <div className="sm:col-span-3">
             <Button
               disabled={!selection.examType || !selection.className || !selection.language}
-              onClick={() => setScope(selection as BankScope)}
+              onClick={() => {
+                setSelectedIds([]);
+                setScope(selection as BankScope);
+              }}
             >
               Continue
             </Button>
@@ -299,7 +322,13 @@ function QuestionBankPage() {
             {scope.examType} · Class {scope.className} · {scope.language}
           </p>
         </div>
-        <Button variant="outline" onClick={() => setScope(null)}>
+        <Button
+          variant="outline"
+          onClick={() => {
+            setSelectedIds([]);
+            setScope(null);
+          }}
+        >
           Change selection
         </Button>
       </header>
@@ -314,6 +343,8 @@ function QuestionBankPage() {
         rows={visibleRows}
         columns={columns}
         getId={(row) => row.id}
+        selectedIds={exactScope ? selectedIds : undefined}
+        onSelectedChange={exactScope ? setSelectedIds : undefined}
         filename={`question-bank-${scope.examType}-${scope.className}-${scope.language}`}
         loading={list.isLoading}
         filters={
@@ -348,6 +379,11 @@ function QuestionBankPage() {
         }
         toolbar={
           <>
+            {can("questions", "delete") && exactScope && selectedIds.length > 0 && (
+              <Button variant="destructive" onClick={() => void deleteSelectedQuestions()}>
+                Delete Selected ({selectedIds.length})
+              </Button>
+            )}
             {can("questions", "add") && exactScope && (
               <Button onClick={openNewQuestion}>Add Question</Button>
             )}

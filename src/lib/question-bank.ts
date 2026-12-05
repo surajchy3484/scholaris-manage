@@ -11,6 +11,7 @@ import {
   createScopedQuestionBankQuestions,
   updateScopedQuestionBankQuestion,
   deleteScopedQuestionBankQuestion,
+  deleteScopedQuestionBankQuestions,
   manageExamType,
   legacyQuestionIssues,
   promoteLegacySet,
@@ -106,6 +107,8 @@ export const updateScopedQuestion = (id: string, row: ScopedQuestionInput) =>
   updateScopedQuestionBankQuestion({ data: { token: getAccessToken(), id, row } });
 export const deleteScopedQuestion = (id: string) =>
   deleteScopedQuestionBankQuestion({ data: { token: getAccessToken(), id } });
+export const deleteScopedQuestions = (ids: string[]) =>
+  deleteScopedQuestionBankQuestions({ data: { token: getAccessToken(), ids } });
 export async function deleteBankQuestions(ids: string[]) {
   for (let start = 0; start < ids.length; start += 500)
     await writeUniversalQuestions({
