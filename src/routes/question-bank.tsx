@@ -156,6 +156,8 @@ function QuestionBankPage() {
   const difficulties = [...new Set(rows.map((row) => row.difficulty))].sort();
   const exactScope =
     scope !== null && scope.examType !== ALL && scope.className !== ALL && scope.language !== ALL;
+  const allVisibleSelected =
+    visibleRows.length > 0 && visibleRows.every((row) => selectedIds.includes(row.id));
 
   const columns = useMemo<GridColumn<ScopedQuestion>[]>(
     () => [
@@ -251,7 +253,9 @@ function QuestionBankPage() {
     )
       return;
     try {
-      await deleteScopedQuestions(selectedIds);
+      for (let start = 0; start < selectedIds.length; start += 500) {
+        await deleteScopedQuestions(selectedIds.slice(start, start + 500));
+      }
       setSelectedIds([]);
       await queryClient.invalidateQueries({ queryKey: ["scoped-question-bank"] });
     } catch (error) {
@@ -379,6 +383,17 @@ function QuestionBankPage() {
         }
         toolbar={
           <>
+            {can("questions", "delete") && exactScope && (
+              <Button
+                variant="outline"
+                disabled={visibleRows.length === 0}
+                onClick={() =>
+                  setSelectedIds(allVisibleSelected ? [] : visibleRows.map((row) => row.id))
+                }
+              >
+                {allVisibleSelected ? "Clear Selection" : "Select All Questions"}
+              </Button>
+            )}
             {can("questions", "delete") && exactScope && selectedIds.length > 0 && (
               <Button variant="destructive" onClick={() => void deleteSelectedQuestions()}>
                 Delete Selected ({selectedIds.length})
