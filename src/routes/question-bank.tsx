@@ -64,15 +64,20 @@ function QuestionBankPage() {
     () => [
       { key: "exam_type", label: "Exam Type", value: (row) => row.exam_type },
       { key: "class", label: "Class", value: (row) => row.class },
-      { key: "question_no", label: "Question Number", value: (row) => row.question_no },
-      { key: "question_text", label: "Question", value: (row) => row.question_text ?? "" },
-      { key: "correct_answer", label: "Answer Key", value: (row) => row.correct_answer },
-      { key: "subject", label: "Subject", value: (row) => row.subject ?? "" },
-      { key: "parameter", label: "Parameter", value: (row) => row.parameter ?? "" },
-      { key: "chapter", label: "Chapter", value: (row) => row.chapter ?? "" },
-      { key: "topic", label: "Topic", value: (row) => row.topic ?? "" },
-      { key: "marks", label: "Marks", value: (row) => row.marks },
-      { key: "difficulty", label: "Difficulty", value: (row) => row.difficulty },
+      {
+        key: "question_text",
+        label: "Question",
+        value: (row) =>
+          row.question_text?.trim()
+            ? `${row.question_no}. ${row.question_text}`
+            : `Question ${row.question_no}`,
+        className: "min-w-[20rem] whitespace-normal",
+      },
+      {
+        key: "correct_answer",
+        label: "Answer",
+        value: (row) => `Option ${row.correct_answer}`,
+      },
     ],
     [],
   );
