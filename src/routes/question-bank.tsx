@@ -26,17 +26,18 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-const EXAM_TYPES = ["ICA", "MCA", "FCA"] as const;
-const CLASSES = ["5", "6", "7", "8", "9"] as const;
-const LANGUAGES = ["English", "Hindi", "Marathi"] as const;
+const ALL = "all" as const;
+const EXAM_TYPES = [ALL, "ICA", "MCA", "FCA"] as const;
+const CLASSES = [ALL, "5", "6", "7", "8", "9"] as const;
+const LANGUAGES = [ALL, "English", "Hindi", "Marathi"] as const;
 const QUESTION_TYPES = ["mcq", "multiple_select", "true_false"] as const;
-type Language = (typeof LANGUAGES)[number];
+type Language = Exclude<(typeof LANGUAGES)[number], typeof ALL>;
 type QuestionType = (typeof QUESTION_TYPES)[number];
 
 type BankScope = {
   examType: (typeof EXAM_TYPES)[number];
   className: (typeof CLASSES)[number];
-  language: Language;
+  language: (typeof LANGUAGES)[number];
 };
 
 type ParsedQuestion = ParsedBase & ScopedQuestionInput;
@@ -119,7 +120,12 @@ function QuestionBankPage() {
 
   const list = useQuery({
     queryKey: ["scoped-question-bank", scope?.examType, scope?.className, scope?.language],
-    queryFn: () => fetchScopedQuestionBank(scope!.examType, scope!.className, scope!.language),
+    queryFn: () =>
+      fetchScopedQuestionBank(
+        scope!.examType === ALL ? undefined : scope!.examType,
+        scope!.className === ALL ? undefined : scope!.className,
+        scope!.language === ALL ? undefined : scope!.language,
+      ),
     enabled: scope !== null,
   });
   const rows = useMemo(() => (list.data ?? []) as ScopedQuestion[], [list.data]);
@@ -145,6 +151,8 @@ function QuestionBankPage() {
     [difficultyFilter, rows, typeFilter],
   );
   const difficulties = [...new Set(rows.map((row) => row.difficulty))].sort();
+  const exactScope =
+    scope !== null && scope.examType !== ALL && scope.className !== ALL && scope.language !== ALL;
 
   const columns = useMemo<GridColumn<ScopedQuestion>[]>(
     () => [
@@ -197,12 +205,12 @@ function QuestionBankPage() {
   );
 
   function openNewQuestion() {
-    if (!scope) return;
+    if (!scope || !exactScope) return;
     setEditingId(null);
     setDraft({
       exam_type: scope.examType,
       class: scope.className,
-      language: scope.language,
+      language: scope.language as Language,
       text: "",
       options: "",
       correct_answer: "0",
@@ -266,7 +274,7 @@ function QuestionBankPage() {
             value={selection.language ?? ""}
             options={LANGUAGES}
             onChange={(value) =>
-              setSelection((current) => ({ ...current, language: value as Language }))
+              setSelection((current) => ({ ...current, language: value as BankScope["language"] }))
             }
           />
           <div className="sm:col-span-3">
@@ -340,16 +348,24 @@ function QuestionBankPage() {
         }
         toolbar={
           <>
-            {can("questions", "add") && <Button onClick={openNewQuestion}>Add Question</Button>}
-            {can("questions", "add") && (
+            {can("questions", "add") && exactScope && (
+              <Button onClick={openNewQuestion}>Add Question</Button>
+            )}
+            {can("questions", "add") && exactScope && (
               <Button variant="outline" onClick={() => setImportOpen(true)}>
                 Upload Excel/CSV
               </Button>
             )}
           </>
         }
-        emptyMessage="No questions exist in this Exam Type, Class, and Language bank."
+        emptyMessage="No questions exist in the selected Question Bank scope."
       />
+      {!exactScope && (
+        <p className="text-sm text-muted-foreground">
+          This is an aggregate view. Select a specific Exam Type, Class, and Language to add or
+          upload questions.
+        </p>
+      )}
       <SheetImportDialog<ParsedQuestion>
         open={importOpen}
         onOpenChange={setImportOpen}
@@ -457,7 +473,7 @@ function ScopeSelect({
         <option value="">Select {label}</option>
         {options.map((option) => (
           <option key={option} value={option}>
-            {option}
+            {option === ALL ? "All" : option}
           </option>
         ))}
       </select>
