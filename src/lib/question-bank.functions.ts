@@ -271,6 +271,126 @@ export const writeStandaloneQuestionBank = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+const bankLanguage = z.enum(["English", "Hindi", "Marathi"]);
+const bankQuestionType = z.enum(["mcq", "multiple_select", "true_false"]);
+const scopedQuestion = z
+  .object({
+    exam_type: exam,
+    class: klass,
+    language: bankLanguage,
+    text: z.string().trim().min(1).max(10000),
+    options: z.string().max(5000).default(""),
+    correct_answer: z
+      .string()
+      .trim()
+      .regex(/^\d+(,\d+)*$/),
+    type: bankQuestionType,
+    difficulty: z.string().trim().min(1).max(80).default("Medium"),
+    marks: z.number().positive().max(1000).default(1),
+    tags: z.string().max(1000).default(""),
+    option_display: z.string().trim().min(1).max(40).default("vertical"),
+    question_no: z.number().int().positive().nullable().optional(),
+  })
+  .strict();
+
+function validateScopedQuestion(row: z.infer<typeof scopedQuestion>) {
+  const options = row.options ? row.options.split("|") : [];
+  const answers = row.correct_answer.split(",").map(Number);
+  if (row.type !== "true_false" && options.length < 2)
+    throw new Error("At least two options are required for this question type.");
+  if (row.type === "true_false" && answers.some((answer) => answer < 0 || answer > 1))
+    throw new Error("True/false correct_answer must be 0 or 1.");
+  if (row.type === "mcq" && answers.length !== 1)
+    throw new Error("MCQ correct_answer must contain one option index.");
+  if (row.type === "multiple_select" && answers.length < 1)
+    throw new Error("Multiple-select questions need at least one correct option.");
+  if (row.type !== "true_false" && answers.some((answer) => answer < 0 || answer >= options.length))
+    throw new Error("Correct answer index is outside the options list.");
+  if (new Set(answers).size !== answers.length)
+    throw new Error("Correct answer indexes must be unique.");
+}
+
+export const listScopedQuestionBank = createServerFn({ method: "POST" })
+  .validator((d: unknown) =>
+    token
+      .extend({
+        examType: z.string().max(80).optional(),
+        className: z.string().max(40).optional(),
+        language: bankLanguage.optional(),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data }) => {
+    await requirePermission(data.token, "questions", "view");
+    const db = await adminDb();
+    let query = db
+      .from("question_bank_questions")
+      .select("*")
+      .order("question_no", { ascending: true, nullsFirst: false })
+      .order("created_at")
+      .order("id");
+    if (data.examType) query = query.eq("exam_type", exam.parse(data.examType));
+    if (data.className) query = query.eq("class", klass.parse(data.className));
+    if (data.language) query = query.eq("language", data.language);
+    const { data: rows, error } = await query;
+    if (error) {
+      if (isMissingDatabaseObject(error))
+        throw new Error("Question Bank needs its scoped database migration.");
+      throw error;
+    }
+    return rows ?? [];
+  });
+
+export const createScopedQuestionBankQuestions = createServerFn({ method: "POST" })
+  .validator((d: unknown) =>
+    token.extend({ rows: z.array(scopedQuestion).min(1).max(500) }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    await requirePermission(data.token, "questions", "add");
+    data.rows.forEach(validateScopedQuestion);
+    const db = await adminDb();
+    const { error } = await db.from("question_bank_questions").insert(data.rows);
+    if (error) {
+      if (error.code === "23505")
+        throw new Error("A question with the same text already exists in this Question Bank.");
+      if (isMissingDatabaseObject(error))
+        throw new Error("Question Bank needs its scoped database migration.");
+      throw error;
+    }
+    return { ok: true };
+  });
+
+export const updateScopedQuestionBankQuestion = createServerFn({ method: "POST" })
+  .validator((d: unknown) => token.extend({ id: z.string().uuid(), row: scopedQuestion }).parse(d))
+  .handler(async ({ data }) => {
+    await requirePermission(data.token, "questions", "edit");
+    validateScopedQuestion(data.row);
+    const db = await adminDb();
+    const { error } = await db.from("question_bank_questions").update(data.row).eq("id", data.id);
+    if (error) {
+      if (error.code === "23505")
+        throw new Error("A question with the same text already exists in this Question Bank.");
+      if (isMissingDatabaseObject(error))
+        throw new Error("Question Bank needs its scoped database migration.");
+      throw error;
+    }
+    return { ok: true };
+  });
+
+export const deleteScopedQuestionBankQuestion = createServerFn({ method: "POST" })
+  .validator((d: unknown) => token.extend({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data }) => {
+    await requirePermission(data.token, "questions", "delete");
+    const db = await adminDb();
+    const { error } = await db.from("question_bank_questions").delete().eq("id", data.id);
+    if (error) {
+      if (isMissingDatabaseObject(error))
+        throw new Error("Question Bank needs its scoped database migration.");
+      throw error;
+    }
+    return { ok: true };
+  });
+
 export const legacyQuestionIssues = createServerFn({ method: "POST" })
   .validator((d: unknown) => token.parse(d))
   .handler(async ({ data }) => {
