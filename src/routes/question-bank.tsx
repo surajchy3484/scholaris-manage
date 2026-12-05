@@ -158,6 +158,7 @@ function QuestionBankPage() {
     scope !== null && scope.examType !== ALL && scope.className !== ALL && scope.language !== ALL;
   const allVisibleSelected =
     visibleRows.length > 0 && visibleRows.every((row) => selectedIds.includes(row.id));
+  const allBankSelected = allVisibleSelected && visibleRows.length === rows.length;
 
   const columns = useMemo<GridColumn<ScopedQuestion>[]>(
     () => [
@@ -248,7 +249,9 @@ function QuestionBankPage() {
     if (!exactScope || selectedIds.length === 0) return;
     if (
       !window.confirm(
-        `Delete ${selectedIds.length} selected question${selectedIds.length === 1 ? "" : "s"}? This cannot be undone.`,
+        allBankSelected
+          ? `Delete all ${selectedIds.length} questions in this Question Bank? This cannot be undone.`
+          : `Delete ${selectedIds.length} selected question${selectedIds.length === 1 ? "" : "s"}? This cannot be undone.`,
       )
     )
       return;
@@ -396,7 +399,9 @@ function QuestionBankPage() {
             )}
             {can("questions", "delete") && exactScope && selectedIds.length > 0 && (
               <Button variant="destructive" onClick={() => void deleteSelectedQuestions()}>
-                Delete Selected ({selectedIds.length})
+                {allBankSelected
+                  ? "Delete All Questions"
+                  : `Delete Selected (${selectedIds.length})`}
               </Button>
             )}
             {can("questions", "add") && exactScope && (
