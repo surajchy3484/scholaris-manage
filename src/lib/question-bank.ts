@@ -93,10 +93,13 @@ export type ScopedQuestion = {
 };
 export type ScopedQuestionInput = Omit<ScopedQuestion, "id" | "created_at" | "updated_at">;
 export const fetchScopedQuestionBank = (
-  examType: string,
-  className: string,
-  language: ScopedQuestion["language"],
-) => listScopedQuestionBank({ data: { token: getAccessToken(), examType, className, language } });
+  examType?: string,
+  className?: string,
+  language?: ScopedQuestion["language"],
+) =>
+  listScopedQuestionBank({
+    data: { token: getAccessToken(), examType, className, language },
+  });
 export const createScopedQuestions = (rows: ScopedQuestionInput[]) =>
   createScopedQuestionBankQuestions({ data: { token: getAccessToken(), rows } });
 export const updateScopedQuestion = (id: string, row: ScopedQuestionInput) =>
