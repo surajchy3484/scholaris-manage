@@ -32,6 +32,8 @@ export type GridColumn<T> = {
   label: string;
   /** Raw value used for search, sorting and exports. */
   value: (row: T) => string | number;
+  /** Set false for display-only columns that must not be included in exports. */
+  export?: boolean;
   /** Optional rich cell renderer. */
   render?: (row: T) => ReactNode;
   className?: string;
@@ -142,7 +144,9 @@ export function DataGrid<T>({
       const source = remote ? await remote.exportAll() : filtered;
       const exportRows: Row[] = source.map((r) =>
         Object.fromEntries(
-          columns.filter((c) => c.key !== "actions").map((c) => [c.label, c.value(r)]),
+          columns
+            .filter((c) => c.key !== "actions" && c.export !== false)
+            .map((c) => [c.label, c.value(r)]),
         ),
       );
       const helpers = await import("@/lib/exam-export");
