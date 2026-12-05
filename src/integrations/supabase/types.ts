@@ -803,6 +803,61 @@ export type Database = {
         }
         Relationships: []
       }
+      question_bank_questions: {
+        Row: {
+          class: string
+          correct_answer: string
+          created_at: string
+          difficulty: string
+          exam_type: string
+          id: string
+          language: string
+          marks: number
+          option_display: string
+          options: string
+          question_no: number | null
+          tags: string
+          text: string
+          type: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          class: string
+          correct_answer: string
+          created_at?: string
+          difficulty?: string
+          exam_type: string
+          id?: string
+          language: string
+          marks?: number
+          option_display?: string
+          options?: string
+          question_no?: number | null
+          tags?: string
+          text: string
+          type: string
+          updated_at?: string
+        }
+        Update: {
+          class?: string
+          correct_answer?: string
+          created_at?: string
+          difficulty?: string
+          exam_type?: string
+          id?: string
+          language?: string
+          marks?: number
+          option_display?: string
+          options?: string
+          question_no?: number | null
+          tags?: string
+          text?: string
+          type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       question_bank_uploads: {
         Row: {
           chapter: string | null
@@ -855,61 +910,6 @@ export type Database = {
         }
         Relationships: []
       }
-      question_bank_questions: {
-        Row: {
-          class: string
-          correct_answer: string
-          created_at: string
-          difficulty: string
-          exam_type: string
-          id: string
-          language: string
-          marks: number
-          option_display: string
-          options: string
-          question_no: number | null
-          tags: string
-          text: string
-          type: string
-          updated_at: string
-        }
-        Insert: {
-          class: string
-          correct_answer: string
-          created_at?: string
-          difficulty?: string
-          exam_type: string
-          id?: string
-          language: string
-          marks?: number
-          option_display?: string
-          options?: string
-          question_no?: number | null
-          tags?: string
-          text: string
-          type: string
-          updated_at?: string
-        }
-        Update: {
-          class?: string
-          correct_answer?: string
-          created_at?: string
-          difficulty?: string
-          exam_type?: string
-          id?: string
-          language?: string
-          marks?: number
-          option_display?: string
-          options?: string
-          question_no?: number | null
-          tags?: string
-          text?: string
-          type?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-
       question_set_versions: {
         Row: {
           academic_year: string | null
