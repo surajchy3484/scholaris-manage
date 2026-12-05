@@ -162,6 +162,8 @@ function QuestionBankPage() {
 
   const columns = useMemo<GridColumn<ScopedQuestion>[]>(
     () => [
+      { key: "exam_type", label: "Exam Type", value: (row) => row.exam_type, export: false },
+      { key: "grade", label: "Grade", value: (row) => row.class, export: false },
       { key: "text", label: "text", value: (row) => row.text },
       { key: "options", label: "options", value: (row) => row.options },
       { key: "correct_answer", label: "correct_answer", value: (row) => row.correct_answer },
