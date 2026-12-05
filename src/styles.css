@@ -193,6 +193,10 @@
   * {
     border-color: var(--color-border);
   }
+  html {
+    scroll-behavior: auto;
+    overscroll-behavior-y: none;
+  }
   body {
     background-color: var(--color-background);
     background-image:
@@ -211,9 +215,13 @@
         color-mix(in oklab, var(--accent) 22%, transparent),
         transparent 60%
       );
-    background-attachment: fixed;
+    background-attachment: scroll;
     color: var(--color-foreground);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    min-height: 100vh;
+    overscroll-behavior-y: none;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
   }
   h1,
   h2,
