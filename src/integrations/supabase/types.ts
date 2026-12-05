@@ -774,7 +774,35 @@ export type Database = {
             referencedColumns: ["name"]
           },
         ]
-      },
+      }
+      question_bank_migration_issues: {
+        Row: {
+          assessment_id: string
+          class: string | null
+          exam_type: string | null
+          questions: NonNullable<Json>
+          reason: string
+          resolved: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          assessment_id: string
+          class?: string | null
+          exam_type?: string | null
+          questions: NonNullable<Json>
+          reason: string
+          resolved?: boolean
+        }
+        Update: {
+          assessment_id?: string
+          class?: string | null
+          exam_type?: string | null
+          questions?: NonNullable<Json>
+          reason?: string
+          resolved?: boolean
+        }
+        Relationships: []
+      }
       question_bank_uploads: {
         Row: {
           chapter: string | null
@@ -792,6 +820,7 @@ export type Database = {
           topic: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           chapter?: string | null
           class: string
@@ -881,34 +910,6 @@ export type Database = {
         Relationships: []
       }
 
-      question_bank_migration_issues: {
-        Row: {
-          assessment_id: string
-          class: string | null
-          exam_type: string | null
-          questions: NonNullable<Json>
-          reason: string
-          resolved: boolean
-        }
-        ComputedFields: never
-        Insert: {
-          assessment_id: string
-          class?: string | null
-          exam_type?: string | null
-          questions: NonNullable<Json>
-          reason: string
-          resolved?: boolean
-        }
-        Update: {
-          assessment_id?: string
-          class?: string | null
-          exam_type?: string | null
-          questions?: NonNullable<Json>
-          reason?: string
-          resolved?: boolean
-        }
-        Relationships: []
-      }
       question_set_versions: {
         Row: {
           academic_year: string | null
