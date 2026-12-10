@@ -443,7 +443,10 @@ function ClickerPage() {
   const [confirm, setConfirm] = useState<"single" | "bulk" | null>(null);
   const [target, setTarget] = useState<ClickerRecord | null>(null);
 
-  const assessments = useQuery({ queryKey: ["evaluation-assessments"], queryFn: fetchEvaluationAssessments });
+  const assessments = useQuery({
+    queryKey: ["evaluation-assessments"],
+    queryFn: fetchEvaluationAssessments,
+  });
   const facets = useQuery({
     queryKey: ["clicker-filter-options"],
     queryFn: () =>
@@ -464,7 +467,7 @@ function ClickerPage() {
     section: section === "all" ? "" : section,
     team: team === "all" ? "" : team,
   });
-  const rows = list.data?.rows ?? [];
+  const rows = useMemo(() => list.data?.rows ?? [], [list.data?.rows]);
   const visibleAssessmentIds = [
     ...new Set(rows.map((row) => row.assessment_id).filter((id): id is string => !!id)),
   ].sort();
@@ -555,6 +558,11 @@ function ClickerPage() {
         value: (r) => r.academic_year ?? "Unassigned",
       },
       { key: "exam_type", label: "Exam Type", value: (r) => r.exam_type ?? "Unassigned" },
+      {
+        key: "assessment_id",
+        label: "Assessment ID",
+        value: (r) => r.assessment_id ?? "Unassigned",
+      },
       { key: "keypad_id", label: "Keypad ID", value: (r) => r.keypad_id },
       { key: "student_name", label: "Student Name", value: (r) => r.student_name },
       { key: "roll_number", label: "Roll", value: (r) => r.roll_number ?? "—" },
@@ -915,11 +923,12 @@ function ClickerPage() {
                 "Question Set Inactive: This Exam Type is currently hidden in Question Bank and cannot be used for Clicker evaluation.",
               );
           }
-          const toPayload = (row: ParsedClicker) => clickerImportPayload(
-            row,
-            (assessments.data ?? []).find((a) => a.assessment_id === row.assessment_id),
-            normalizeClass(row.class),
-          );
+          const toPayload = (row: ParsedClicker) =>
+            clickerImportPayload(
+              row,
+              (assessments.data ?? []).find((a) => a.assessment_id === row.assessment_id),
+              normalizeClass(row.class),
+            );
           const toCreate = valid.filter((r) => r._match === "create");
           let done = 0;
           for (const row of toCreate) {
@@ -957,7 +966,9 @@ function ClickerPage() {
             for (let i = 0; i < pending.length; i += 25) {
               const batch = pending.slice(i, i + 25);
               await insertRows("clicker_records", batch.map(toPayload), 25);
-              batch.forEach((r) => { r._importSaved = true; });
+              batch.forEach((r) => {
+                r._importSaved = true;
+              });
               done += batch.length;
               onProgress?.(done);
             }
@@ -968,7 +979,9 @@ function ClickerPage() {
             }
           } catch (error) {
             await qc.invalidateQueries({ queryKey: ["clicker"] });
-            throw new Error(`${done} of ${valid.length} results saved. ${error instanceof Error ? error.message : "Import failed"} Confirmed batches will be skipped on retry. If the connection was lost, reopen the import to check saved records first.`);
+            throw new Error(
+              `${done} of ${valid.length} results saved. ${error instanceof Error ? error.message : "Import failed"} Confirmed batches will be skipped on retry. If the connection was lost, reopen the import to check saved records first.`,
+            );
           }
           await qc.invalidateQueries({ queryKey: ["visual-analytics-source"] });
           await qc.invalidateQueries({ queryKey: ["exam-data"] });
