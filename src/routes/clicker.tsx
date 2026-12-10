@@ -114,6 +114,11 @@ function normalizeAssessmentId(value: string | null | undefined) {
   return (value ?? "").trim().toUpperCase();
 }
 
+function assessmentIdFromFilename(filename: string) {
+  const match = filename.match(/^(.+?)_(?:ICA|MCA|FCA)(?:_|\.)/i);
+  return match?.[1]?.trim() ?? "";
+}
+
 function resolveAssessmentId(
   row: ParsedClicker,
   available: Awaited<ReturnType<typeof fetchEvaluationAssessments>>,
@@ -860,7 +865,8 @@ function ClickerPage() {
             }
             const aid =
               pick(row, "Assessment ID", "assessment_id") ||
-              (assessment !== "all" ? assessment : "");
+              (assessment !== "all" ? assessment : "") ||
+              assessmentIdFromFilename(pick(row, "__source_file"));
             const exam_type = normalizeExam(
               pick(row, "Exam Type", "exam_type") ||
                 (assessments.data ?? []).find((a) => a.assessment_id === aid)?.exam_type,

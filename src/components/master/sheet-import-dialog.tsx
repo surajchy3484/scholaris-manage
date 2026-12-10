@@ -197,7 +197,7 @@ export function SheetImportDialog<T extends ParsedBase>({
                   for (const file of files) {
                     const raw = await readSheet(file);
                     if (raw.length === 0) throw new Error(`${file.name} has no data rows`);
-                    combined.push(...raw);
+                    combined.push(...raw.map((row) => ({ ...row, __source_file: file.name })));
                     sourceFiles.push(...raw.map(() => file.name));
                   }
                   const parsed = await parse(combined);
