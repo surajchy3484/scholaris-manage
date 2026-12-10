@@ -58,6 +58,7 @@ assert.ok(!html.includes("Delete Test Student"));
 assert.ok(html.includes("overflow-auto"));
 assert.ok(html.includes(">0%</td>"));
 assert.ok(html.includes(">—</td>"));
+assert.ok(!html.includes(">80%</td>"), "MCA marks must remain hidden even when a score exists");
 html = renderToStaticMarkup(React.createElement(StudentListTable, { ...props, onEdit: () => {} }));
 assert.ok(html.includes("Edit Test Student"));
 assert.ok(!html.includes("Delete Test Student"));
