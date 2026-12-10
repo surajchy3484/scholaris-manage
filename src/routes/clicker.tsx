@@ -588,9 +588,10 @@ function ClickerPage() {
           correctAnswer={
             r.question_snapshot?.length ||
             types.data?.some((t) => t.name === r.exam_type && t.visible)
-              ? (r.question_snapshot?.find(
+              ? /* Question Master keys do not have Section; match Exam Type + Class + number only. */
+                (r.question_snapshot?.find(
                   (q) =>
-                    q.exam_type === r.exam_type &&
+                    normalizeExam(q.exam_type) === normalizeExam(r.exam_type) &&
                     normalizeClass(q.class) === normalizeClass(r.class) &&
                     q.question_no === Number(c.slice(1)),
                 )?.correct_answer ??
