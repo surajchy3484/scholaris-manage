@@ -83,9 +83,7 @@ export const QUESTION_SAMPLE = {
 };
 
 export function clickerSample(questionColumns: string[]) {
-  const cols = questionColumns.length
-    ? questionColumns
-    : Array.from({ length: 10 }, (_, i) => `S${i + 1}`);
+  const cols = questionColumns;
   const answers = ["A", "B", "C", "D"];
   const make = (name: string, keypad: string, roll: string, offset: number) => {
     const row: Record<string, string | number> = {
