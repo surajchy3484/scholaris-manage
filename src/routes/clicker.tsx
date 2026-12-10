@@ -110,18 +110,36 @@ function sameValue(left: string | null | undefined, right: string | null | undef
   return normalize(left) === normalize(right);
 }
 
+function normalizeAssessmentId(value: string | null | undefined) {
+  return (value ?? "").trim().toUpperCase();
+}
+
 function resolveAssessmentId(
   row: ParsedClicker,
   available: Awaited<ReturnType<typeof fetchEvaluationAssessments>>,
 ) {
+  const assessmentId = normalizeAssessmentId(row.assessment_id);
+  if (assessmentId) {
+    const exact = available.find(
+      (assessment) => normalizeAssessmentId(assessment.assessment_id) === assessmentId,
+    );
+    if (!exact) return null;
+    if (
+      normalizeExam(exact.exam_type) !== normalizeExam(row.exam_type) ||
+      normalizeClass(exact.class) !== normalizeClass(row.class) ||
+      (row.section && exact.section && !sameValue(exact.section, row.section))
+    )
+      return null;
+    return exact.assessment_id;
+  }
   const matches = available.filter(
     (a) =>
-      (!row.assessment_id || a.assessment_id === row.assessment_id) &&
       normalizeExam(a.exam_type) === normalizeExam(row.exam_type) &&
       normalizeClass(a.class) === normalizeClass(row.class) &&
       (!row.section || !a.section || sameValue(a.section, row.section)),
   );
-  return matches.length === 1 ? matches[0].assessment_id : null;
+  const uniqueIds = [...new Set(matches.map((match) => match.assessment_id))];
+  return uniqueIds.length === 1 ? uniqueIds[0] : null;
 }
 
 type StudentLookup = {
@@ -218,7 +236,9 @@ async function linkStudents(
     const aid = resolveAssessmentId(row, available);
     if (!aid) {
       row.errors.push(
-        `No unique assessment for ${row.exam_type}, Class ${row.class ?? "—"}, Section ${row.section ?? "—"}`,
+        row.assessment_id
+          ? `Assessment ID "${row.assessment_id}" was not found or does not match Exam Type ${row.exam_type}, Class ${row.class ?? "—"}, Section ${row.section ?? "—"}`
+          : `No unique assessment for ${row.exam_type}, Class ${row.class ?? "—"}, Section ${row.section ?? "—"}`,
       );
       row._match = "unmatched";
     }
