@@ -141,6 +141,7 @@ function AssessmentsPage() {
         render: (r) => fmtDate(r.date),
       },
       { key: "total_questions", label: "Total Question", value: (r) => r.total_questions },
+      { key: "total_marks", label: "Original Maximum", value: (r) => r.total_marks },
       {
         key: "status",
         label: "Status",
@@ -206,7 +207,7 @@ function AssessmentsPage() {
           ),
       },
     ],
-    [canAdd, canDelete, canEdit, rows],
+    [canAdd, canDelete, canEdit],
   );
 
   return (

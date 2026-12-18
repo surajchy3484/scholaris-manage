@@ -89,7 +89,10 @@ export type ClickerRecord = {
   section: string | null;
   team: string | null;
   score: number;
-  correct_rate: number;
+  total_marks?: number | null;
+  normalized_score?: number | null;
+  percentage?: number | null;
+  correct_rate: number | null;
   ranking: number | null;
   answers: Record<string, string>;
   created_at: string;

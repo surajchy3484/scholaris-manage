@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "test:analytics": "node scripts/test-visual-analytics.mjs"
+    "test:analytics": "node scripts/test-visual-analytics.mjs",
+    "test:score-normalization": "node scripts/test-score-normalization.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.115",
