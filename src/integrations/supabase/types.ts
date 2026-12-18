@@ -186,9 +186,6 @@ export type Database = {
           school_id: string | null
           school_name: string | null
           score: number
-          total_marks: number | null
-          normalized_score: number | null
-          percentage: number | null
           section: string | null
           student_id: string | null
           student_name: string
@@ -217,9 +214,6 @@ export type Database = {
           school_id?: string | null
           school_name?: string | null
           score?: number
-          total_marks?: number | null
-          normalized_score?: number | null
-          percentage?: number | null
           section?: string | null
           student_id?: string | null
           student_name?: string
@@ -247,9 +241,6 @@ export type Database = {
           school_id?: string | null
           school_name?: string | null
           score?: number
-          total_marks?: number | null
-          normalized_score?: number | null
-          percentage?: number | null
           section?: string | null
           student_id?: string | null
           student_name?: string
@@ -553,9 +544,6 @@ export type Database = {
           school_id: string | null
           school_name: string | null
           score: number
-          total_marks: number | null
-          normalized_score: number | null
-          percentage: number | null
           section: string | null
           student_id: string | null
           student_name: string
@@ -585,9 +573,6 @@ export type Database = {
           school_id?: string | null
           school_name?: string | null
           score?: number
-          total_marks?: number | null
-          normalized_score?: number | null
-          percentage?: number | null
           section?: string | null
           student_id?: string | null
           student_name?: string
@@ -616,9 +601,6 @@ export type Database = {
           school_id?: string | null
           school_name?: string | null
           score?: number
-          total_marks?: number | null
-          normalized_score?: number | null
-          percentage?: number | null
           section?: string | null
           student_id?: string | null
           student_name?: string
@@ -661,9 +643,6 @@ export type Database = {
           remarks: string | null
           school_id: string
           score: number
-          total_marks: number | null
-          normalized_score: number | null
-          percentage: number | null
           student_id: string
           subject: string | null
           updated_at: string
@@ -677,9 +656,6 @@ export type Database = {
           remarks?: string | null
           school_id: string
           score?: number
-          total_marks?: number | null
-          normalized_score?: number | null
-          percentage?: number | null
           student_id: string
           subject?: string | null
           updated_at?: string
@@ -692,9 +668,6 @@ export type Database = {
           remarks?: string | null
           school_id?: string
           score?: number
-          total_marks?: number | null
-          normalized_score?: number | null
-          percentage?: number | null
           student_id?: string
           subject?: string | null
           updated_at?: string
