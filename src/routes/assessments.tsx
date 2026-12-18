@@ -293,6 +293,7 @@ function AssessmentsPage() {
       <SheetImportDialog<ParsedAssessment>
         open={importOpen}
         onOpenChange={setImportOpen}
+        excelDatesAsSerials
         title="Import assessments"
         sample={ASSESSMENT_SAMPLE}
         description="Required: Assessment ID and Assessment Name. Optional: School Name, Class, Section, Exam Type, Subject, Exam Date, Academic Year, Total Question, Total Marks, Passing Marks and Status. Column order does not matter."

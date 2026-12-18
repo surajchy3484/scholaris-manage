@@ -1,5 +1,8 @@
 /** Transfer parsing to a short-lived worker so large imports do not block navigation. */
-export async function readWorkbook(file: File): Promise<Record<string, unknown>[]> {
+export async function readWorkbook(
+  file: File,
+  options: { excelDatesAsSerials?: boolean } = {},
+): Promise<Record<string, unknown>[]> {
   const buffer = await file.arrayBuffer();
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL("../workers/workbook.worker.ts", import.meta.url), {
@@ -22,6 +25,9 @@ export async function readWorkbook(file: File): Promise<Record<string, unknown>[
       finish();
       reject(new Error("Unable to read spreadsheet. Check the file and retry."));
     };
-    worker.postMessage(buffer, [buffer]);
+    worker.postMessage(
+      { buffer, cellDates: !options.excelDatesAsSerials },
+      [buffer],
+    );
   });
 }

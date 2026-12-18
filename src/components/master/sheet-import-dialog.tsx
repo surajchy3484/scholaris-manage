@@ -24,8 +24,11 @@ import { Progress } from "@/components/ui/progress";
 export type ParsedBase = { _row: number; _file?: string; errors: string[]; duplicate?: boolean };
 
 /** Reads the first sheet of an .xls/.xlsx/.csv file into plain objects. */
-export async function readSheet(file: File): Promise<Record<string, unknown>[]> {
-  return readWorkbook(file);
+export async function readSheet(
+  file: File,
+  options?: { excelDatesAsSerials?: boolean },
+): Promise<Record<string, unknown>[]> {
+  return readWorkbook(file, options);
 }
 
 /** Normalises a header so "Correct Ans (A,B,C,D)" matches "correct ans". */
@@ -94,6 +97,7 @@ export function SheetImportDialog<T extends ParsedBase>({
   sample,
   stats,
   multiple = false,
+  excelDatesAsSerials = false,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
@@ -107,6 +111,8 @@ export function SheetImportDialog<T extends ParsedBase>({
   stats?: (rows: T[]) => ReactNode;
   /** Allow selecting and validating several workbooks as one import batch. */
   multiple?: boolean;
+  /** Keep Excel date cells as serial numbers for timezone-safe date-only parsing. */
+  excelDatesAsSerials?: boolean;
 }) {
   const [rows, setRows] = useState<T[]>([]);
   const [fileName, setFileName] = useState("");
@@ -195,7 +201,7 @@ export function SheetImportDialog<T extends ParsedBase>({
                   const combined: Record<string, unknown>[] = [];
                   const sourceFiles: string[] = [];
                   for (const file of files) {
-                    const raw = await readSheet(file);
+                    const raw = await readSheet(file, { excelDatesAsSerials });
                     if (raw.length === 0) throw new Error(`${file.name} has no data rows`);
                     combined.push(...raw.map((row) => ({ ...row, __source_file: file.name })));
                     sourceFiles.push(...raw.map(() => file.name));
