@@ -6,17 +6,19 @@ import { chooseAcademicYear, getAcademicYear, setAcademicYear } from "@/lib/acad
 import { getAccessToken } from "@/lib/app-access";
 import { useAuth } from "@/lib/auth";
 
-function useYears() {
+function useYears(enabled = true) {
   return useQuery({
     queryKey: ["academic-years"],
     queryFn: () => listAcademicYears({ data: { token: getAccessToken() } }),
+    enabled,
     retry: false,
   });
 }
 // Resolve stale/retired selections before any report or editor starts a query.
 export function AcademicYearBoundary({ children }: { children: ReactNode }) {
-  const years = useYears();
-  const [ready, setReady] = useState(false);
+  const { isAuthed, ready: authReady } = useAuth();
+  const years = useYears(authReady && isAuthed);
+  const [yearReady, setYearReady] = useState(false);
   const current = years.data?.find((year) => year.is_current)?.id;
   const selected =
     years.data &&
@@ -31,8 +33,9 @@ export function AcademicYearBoundary({ children }: { children: ReactNode }) {
     if (!selected || !current) return;
     sessionStorage.setItem("schoolrise:current-academic-year", current);
     if (getAcademicYear() !== selected) setAcademicYear(selected);
-    setReady(true);
+    setYearReady(true);
   }, [selected, current]);
+  if (authReady && !isAuthed) return children;
   if (years.error)
     return (
       <p role="alert" className="p-6">
@@ -45,7 +48,7 @@ export function AcademicYearBoundary({ children }: { children: ReactNode }) {
         Select an active academic year in the database setup.
       </p>
     );
-  if (!years.data || !ready || selected !== getAcademicYear())
+  if (!years.data || !yearReady || selected !== getAcademicYear())
     return <p className="p-6">Loading current academic year…</p>;
   return children;
 }
