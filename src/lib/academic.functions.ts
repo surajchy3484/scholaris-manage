@@ -214,9 +214,6 @@ export type HistoryResult = {
   academic_year: string;
   exam_type: string;
   score: number;
-  total_marks?: number | null;
-  normalized_score?: number | null;
-  percentage?: number | null;
   correct_rate: number;
   ranking: number;
   answers: Record<string, string>;

@@ -1,6 +1,5 @@
 import type { Assessment, ClickerRecord, Question } from "./master";
 import type { StudentReport } from "./exam";
-import { normalizeScore } from "./score-normalization";
 
 export type Thresholds = { strong: number; good: number; attention: number };
 export const DEFAULT_THRESHOLDS: Thresholds = { strong: 85, good: 80, attention: 65 };
@@ -125,22 +124,20 @@ export function prepareAnalytics(
           correct: answers.get(`S${question.question_no}`) === norm(question.correct_answer),
         }))
       : [];
-    const normalized = normalizeScore({
-      examType: record.exam_type ?? assessment.exam_type,
-      originalMarks: record.score,
-      originalMaximum: record.total_marks ?? assessment.total_marks,
-    });
-    const score = percentage(normalized.percentage);
+    // Existing Clicker scoring stores a count of correct answers, not weighted marks.
+    const total =
+      record.total_questions ??
+      (assessment.total_questions > 0 ? assessment.total_questions : qs.length);
+    const score =
+      total > 0 && typeof record.score === "number"
+        ? percentage((record.score / total) * 100)
+        : null;
     return {
       student,
       assessment,
       record,
       score,
-      rate: percentage(
-        normalized.percentage ??
-          record.percentage ??
-          (record.total_marks != null ? record.correct_rate : null),
-      ),
+      rate: percentage(record.correct_rate),
       rank: null,
       responses,
     };
@@ -259,7 +256,8 @@ export function areas(attempts: Attempt[], dimension: Dimension): Area[] {
   >();
   for (const a of attempts)
     for (const r of a.responses) {
-      const subject = r.question.subject?.trim() || a.assessment.subject?.trim() || "";
+      const subject =
+        r.question.subject?.trim() || a.assessment.subject?.trim() || "";
       const value =
         dimension === "subject"
           ? subject
@@ -267,9 +265,7 @@ export function areas(attempts: Attempt[], dimension: Dimension): Area[] {
       // Keep identically named topics in different subjects/chapters distinct.
       const name =
         dimension === "topic"
-          ? [subject, r.question.chapter?.trim() || "Unspecified chapter", value]
-              .filter(Boolean)
-              .join(" / ")
+          ? [subject, r.question.chapter?.trim() || "Unspecified chapter", value].filter(Boolean).join(" / ")
           : dimension === "chapter"
             ? [subject, value].filter(Boolean).join(" / ")
             : value;

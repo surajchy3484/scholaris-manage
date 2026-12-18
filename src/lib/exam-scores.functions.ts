@@ -10,7 +10,6 @@ import { z } from "zod";
 import { requirePermission } from "./app-access.server";
 
 import { canSeeSchool } from "./access-control";
-import { normalizeScore } from "./score-normalization";
 const tokenSchema = z.object({
   academicYear: z.string().max(80).optional(),
   token: z.string().min(1),
@@ -20,9 +19,6 @@ export type ExamScoreRow = {
   student_id: string;
   exam_type: string;
   score: number;
-  total_marks?: number | null;
-  normalized_score?: number | null;
-  percentage?: number | null;
   remarks: string | null;
 };
 
@@ -39,7 +35,7 @@ export const listExamScores = createServerFn({ method: "POST" })
         Array.from({ length: pageWidth }, (_, offset) => {
           let q = db
             .from("exam_scores")
-            .select("student_id,exam_type,score,total_marks,normalized_score,percentage,remarks")
+            .select("student_id,exam_type,score,remarks")
             .order("id")
             .range((page + offset) * batch, (page + offset + 1) * batch - 1);
           if (profile.role !== "admin" && !profile.allSchools)
@@ -64,7 +60,6 @@ const saveSchema = tokenSchema.extend({
   studentId: z.string().uuid(),
   examType: z.string().min(1).max(64),
   score: z.number().min(0).max(100).nullable(),
-  originalTotalMarks: z.number().positive().optional().nullable(),
   remarks: z.string().max(2000).nullable().optional(),
 });
 
@@ -74,15 +69,7 @@ export const saveExamScore = createServerFn({ method: "POST" })
     const profile = await requirePermission(data.token, "exam_report", "edit");
     if (!canSeeSchool(profile, data.schoolId)) throw new Error("School access denied");
     const db = await academicDb(data.academicYear);
-    const { schoolId, studentId, examType, score, remarks, originalTotalMarks } = data;
-    const normalized =
-      score == null
-        ? null
-        : normalizeScore({
-            examType,
-            originalMarks: score,
-            originalMaximum: originalTotalMarks,
-          });
+    const { schoolId, studentId, examType, score, remarks } = data;
 
     const enrollment = await db
       .from("students")
@@ -116,13 +103,7 @@ export const saveExamScore = createServerFn({ method: "POST" })
     if (existing && existing.length > 0) {
       const { error } = await db
         .from("exam_scores")
-        .update({
-          score,
-          total_marks: originalTotalMarks ?? null,
-          normalized_score: normalized?.normalizedMarks ?? null,
-          percentage: normalized?.percentage ?? null,
-          remarks: remarks ?? null,
-        })
+        .update({ score, remarks: remarks ?? null })
         .eq("student_id", studentId)
         .eq("school_id", schoolId)
         .eq("exam_type", examType)
@@ -134,9 +115,6 @@ export const saveExamScore = createServerFn({ method: "POST" })
         student_id: studentId,
         exam_type: examType,
         score,
-        total_marks: originalTotalMarks ?? null,
-        normalized_score: normalized?.normalizedMarks ?? null,
-        percentage: normalized?.percentage ?? null,
         remarks: remarks ?? null,
         // academic_year is injected by the year-scoped admin client.
       }) as never);
