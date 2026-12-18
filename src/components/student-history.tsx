@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { studentAcademicHistory } from "@/lib/academic.functions";
 import { getAccessToken } from "@/lib/app-access";
 import { useAuth } from "@/lib/auth";
+import { formatScore } from "@/lib/score-normalization";
 import { LineChart, Line, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from "recharts";
 export function StudentHistory({
   studentId,
@@ -228,8 +229,13 @@ export function StudentHistory({
           .map((r) => (
             <details key={r.id} className="p-2">
               <summary>
-                {r.academic_year || "Unassigned year"} · {r.exam_type} · Score {r.score} · Correct{" "}
-                {r.correct_rate}% · Rank {r.ranking ?? "—"}
+                {r.academic_year || "Unassigned year"} · {r.exam_type} · Original{" "}
+                {formatScore(r.score)}
+                {r.total_marks != null ? `/${formatScore(r.total_marks)}` : "/?"} · Standardized{" "}
+                {r.normalized_score != null
+                  ? `${formatScore(r.normalized_score)}/${r.exam_type === "ICA" ? 10 : 20}`
+                  : "Unknown"}{" "}
+                · {r.percentage ?? r.correct_rate}% · Rank {r.ranking ?? "—"}
               </summary>
               {(r.question_snapshot ?? []).map((q) => (
                 <p key={q.question_no}>

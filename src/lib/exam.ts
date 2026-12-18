@@ -102,6 +102,9 @@ type ScoreRow = {
   student_id: string;
   exam_type: string;
   score: number;
+  total_marks?: number | null;
+  normalized_score?: number | null;
+  percentage?: number | null;
   remarks: string | null;
 };
 
@@ -153,10 +156,12 @@ export async function fetchExamData(): Promise<ExamData> {
   const students: StudentReport[] = (studentsRes.data ?? []).map((s) => {
     const school = schoolById.get(s.school_id);
     const m = scores.get(s.id);
-    const ica = m?.get("ICA")?.score ?? null;
+    const displayScore = (row: ScoreRow | undefined) =>
+      row?.percentage != null ? row.percentage : (row?.score ?? null);
+    const ica = displayScore(m?.get("ICA"));
     const legacyExamType = String.fromCharCode(73, 77, 70);
-    const mca = m?.get("MCA")?.score ?? m?.get(legacyExamType)?.score ?? null;
-    const fca = m?.get("FCA")?.score ?? null;
+    const mca = displayScore(m?.get("MCA") ?? m?.get(legacyExamType));
+    const fca = displayScore(m?.get("FCA"));
     const override = m?.get(ATTENDANCE_TYPE)?.score ?? null;
     const t = attTotals.get(s.id);
     const computed = t && t.total > 0 ? round1((t.present / t.total) * 100) : 0;
@@ -262,6 +267,7 @@ export async function saveScore(params: {
   studentId: string;
   examType: string;
   score: number | null;
+  originalTotalMarks?: number | null;
   remarks?: string | null;
 }) {
   const { schoolId, studentId, examType, score, remarks } = params;
@@ -273,6 +279,7 @@ export async function saveScore(params: {
       studentId,
       examType,
       score,
+      originalTotalMarks: params.originalTotalMarks,
       remarks: remarks ?? null,
     },
   });
@@ -291,5 +298,11 @@ export const DIVISION_OPTIONS = ["A", "B", "C", "D"];
 
 /** Shared cache across Reports and Overall Report; year changes remain isolated. */
 export function examDataQueryOptions() {
-  return { queryKey: ["exam-data", getAcademicYear()], queryFn: fetchExamData, staleTime: 5 * 60_000, refetchOnWindowFocus: false, refetchOnReconnect: false };
+  return {
+    queryKey: ["exam-data", getAcademicYear()],
+    queryFn: fetchExamData,
+    staleTime: 5 * 60_000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  };
 }

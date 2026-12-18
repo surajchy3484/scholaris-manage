@@ -55,6 +55,7 @@ import { clickerSample } from "@/lib/sample-templates";
 import { RequireModule } from "@/components/require-module";
 import { fetchAllRows } from "@/lib/fetch-all";
 import { createStudentFromClicker } from "@/lib/performance.functions";
+import { formatScore, normalizeScore } from "@/lib/score-normalization";
 
 export const Route = createFileRoute("/clicker")({
   head: () => ({
@@ -576,6 +577,11 @@ function ClickerPage() {
   });
 
   const columns = useMemo<GridColumn<ClickerRecord>[]>(() => {
+    const assessmentById = new Map((assessments.data ?? []).map((a) => [a.assessment_id, a]));
+    const normalized = (r: ClickerRecord) => {
+      const total = r.total_marks ?? assessmentById.get(r.assessment_id ?? "")?.total_marks ?? null;
+      return normalizeScore({ examType: r.exam_type, originalMarks: r.score, originalMaximum: total });
+    };
     const base: GridColumn<ClickerRecord>[] = [
       {
         key: "academic_year",
@@ -594,12 +600,33 @@ function ClickerPage() {
       { key: "class", label: "Class", value: (r) => r.class ?? "—" },
       { key: "section", label: "Section", value: (r) => r.section ?? "—" },
       { key: "team", label: "Team", value: (r) => r.team ?? "—" },
-      { key: "score", label: "Score", value: (r) => r.score },
+      { key: "score", label: "Original Score", value: (r) => r.score },
       {
-        key: "correct_rate",
-        label: "Correct Rate",
-        value: (r) => r.correct_rate,
-        render: (r) => `${r.correct_rate}%`,
+        key: "total_marks",
+        label: "Original Maximum",
+        value: (r) => r.total_marks ?? assessmentById.get(r.assessment_id ?? "")?.total_marks ?? "—",
+      },
+      {
+        key: "normalized_score",
+        label: "Standardized Score",
+        value: (r) => normalized(r).normalizedMarks ?? "—",
+        render: (r) => {
+          const n = normalized(r);
+          return n.normalizedMarks == null || n.normalizedMaximum == null
+            ? n.status === "unknown_total"
+              ? "Unknown"
+              : "Invalid"
+            : `${formatScore(n.normalizedMarks)}/${n.normalizedMaximum}`;
+        },
+      },
+      {
+        key: "percentage",
+        label: "Percentage",
+        value: (r) => normalized(r).percentage ?? r.percentage ?? "—",
+        render: (r) => {
+          const value = normalized(r).percentage ?? r.percentage;
+          return value == null ? "—" : `${formatScore(value)}%`;
+        },
       },
       { key: "ranking", label: "Ranking", value: (r) => r.ranking ?? 0 },
     ];
@@ -668,7 +695,7 @@ function ClickerPage() {
         ),
       },
     ];
-  }, [questionCols, questionKeysByAssessment, saveAnswer, can, types.data]);
+  }, [questionCols, questionKeysByAssessment, saveAnswer, can, types.data, assessments.data]);
 
   return (
     <>
@@ -873,6 +900,18 @@ function ClickerPage() {
             );
             if (!exam_type) errors.push("Exam Type required");
             if (!normalizeClass(pick(row, "Class"))) errors.push("Class required");
+            const scoreText = pick(row, "Score", "score");
+            const score = scoreText === "" ? null : Number(scoreText);
+            const assessmentRow = (assessments.data ?? []).find((a) => a.assessment_id === aid);
+            const totalMarks = assessmentRow?.total_marks ?? null;
+            if (score != null && !Number.isFinite(score)) errors.push("Score must be a number");
+            if (score != null && score < 0) errors.push("Score cannot be negative");
+            if (score != null && totalMarks == null)
+              errors.push("Original maximum marks are unknown for this assessment");
+            if (score != null && totalMarks != null && totalMarks <= 0)
+              errors.push("Assessment Total Marks must be greater than zero");
+            if (score != null && totalMarks != null && score > totalMarks)
+              errors.push("Score cannot exceed Assessment Total Marks");
             return {
               exam_type,
               _row: i + 2,
@@ -885,7 +924,7 @@ function ClickerPage() {
               class: normalizeClass(pick(row, "Class", "class")) || null,
               section: pick(row, "Section", "section") || null,
               team: pick(row, "Team", "team") || null,
-              score: Number(pick(row, "Score", "score")) || 0,
+              score: score ?? 0,
               correct_rate: Number(pick(row, "Correct Rate", "correct_rate")) || 0,
               ranking: Number(pick(row, "Ranking", "ranking")) || null,
               answers,
