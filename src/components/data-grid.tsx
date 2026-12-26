@@ -54,6 +54,7 @@ export function DataGrid<T>({
   getId,
   initialPageSize = 25,
   loading,
+  initialPageSize = 25,
   toolbar,
   filters,
   selectedIds,
@@ -70,6 +71,7 @@ export function DataGrid<T>({
   getId: (row: T) => string;
   initialPageSize?: number;
   loading?: boolean;
+  initialPageSize?: number;
   toolbar?: ReactNode;
   filters?: ReactNode;
   selectedIds?: string[];

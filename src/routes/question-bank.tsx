@@ -355,6 +355,7 @@ function QuestionBankPage() {
         initialPageSize={100}
         selectedIds={exactScope ? selectedIds : undefined}
         onSelectedChange={exactScope ? setSelectedIds : undefined}
+        initialPageSize={50}
         filename={`question-bank-${scope.examType}-${scope.className}-${scope.language}`}
         loading={list.isLoading}
         filters={
