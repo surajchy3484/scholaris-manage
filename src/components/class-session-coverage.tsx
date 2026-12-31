@@ -132,7 +132,7 @@ export function ClassSessionCoverage({
   };
   return (
     <section
-      className="space-y-4 rounded-xl border bg-card p-4 text-foreground sm:p-6"
+      className={`space-y-4 rounded-xl border bg-card p-4 text-foreground sm:p-6 ${context === "dashboard" ? "dashboard-motion-block" : ""}`}
       aria-label="Class-wise Session Completion"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -297,7 +297,10 @@ export function ClassSessionCoverage({
       {d && (
         <div className="grid gap-5 lg:grid-cols-2">
           {units.map((unit) => (
-            <article key={unit} className="min-w-0 rounded-xl border p-4">
+            <article
+              key={unit}
+              className={`min-w-0 rounded-xl border p-4 ${context === "dashboard" ? "dashboard-motion-block" : ""}`}
+            >
               <h3 className="mb-4 font-semibold">
                 {unit.replace("-", " ")} — Class-wise Session Completion
               </h3>
@@ -314,6 +317,7 @@ export function ClassSessionCoverage({
                         type="button"
                         className={
                           "block w-full rounded-lg border p-3 text-left hover:border-blue-500 focus-visible:outline-blue-600 " +
+                          (context === "dashboard" ? "dashboard-motion-block " : "") +
                           (high
                             ? "border-green-300 bg-green-50 dark:border-green-800 dark:bg-green-950/40"
                             : "")

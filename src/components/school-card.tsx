@@ -43,7 +43,7 @@ export function SchoolCard({
 
   return (
     <>
-      <Card className="group relative flex h-full min-w-0 flex-col overflow-hidden p-0 transition-all hover:-translate-y-0.5 hover:shadow-elegant">
+      <Card className="dashboard-motion-block group relative flex h-full min-w-0 flex-col overflow-hidden p-0">
         {(canEdit || canDelete) && (
           <div className="absolute right-3 top-3 z-10">
             <DropdownMenu>

@@ -147,7 +147,7 @@ function Dashboard() {
         transition={{ duration: 0.4 }}
         className="mb-8 grid gap-4 [&>*]:min-w-0 sm:grid-cols-2 lg:grid-cols-3"
       >
-        <Card className="relative overflow-hidden border-none bg-gradient-to-br from-primary to-primary-glow p-5 text-primary-foreground shadow-elegant sm:p-6">
+        <Card className="dashboard-motion-block relative overflow-hidden border-none bg-gradient-to-br from-primary to-primary-glow p-5 text-primary-foreground shadow-elegant sm:p-6">
           <div className="absolute -right-8 -top-8 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
           <div className="relative">
             <div className="flex items-center gap-2 text-primary-foreground/80">
@@ -159,7 +159,7 @@ function Dashboard() {
           </div>
         </Card>
 
-        <Card className="relative overflow-hidden border-none bg-gradient-to-br from-[oklch(0.62_0.24_305)] to-[oklch(0.58_0.22_265)] p-5 text-primary-foreground shadow-elegant sm:p-6">
+        <Card className="dashboard-motion-block relative overflow-hidden border-none bg-gradient-to-br from-[oklch(0.62_0.24_305)] to-[oklch(0.58_0.22_265)] p-5 text-primary-foreground shadow-elegant sm:p-6">
           <div className="absolute -right-8 -top-8 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
           <div className="relative">
             <div className="flex items-center gap-2 text-primary-foreground/80">
@@ -174,7 +174,7 @@ function Dashboard() {
         </Card>
 
         {canAddSchool && (
-          <Card className="flex flex-col justify-between gap-4 border-warm/40 bg-warm/40 p-5 shadow-soft sm:p-6">
+          <Card className="dashboard-motion-block flex flex-col justify-between gap-4 border-warm/40 bg-warm/40 p-5 shadow-soft sm:p-6">
             <div>
               <p className="text-xs font-medium uppercase tracking-wider text-warm-foreground/70">
                 Ready to grow?
@@ -235,7 +235,7 @@ function Dashboard() {
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <Card className="flex flex-col items-center gap-3 border-dashed p-12 text-center">
+        <Card className="dashboard-motion-block flex flex-col items-center gap-3 border-dashed p-12 text-center">
           <div className="grid h-14 w-14 place-items-center rounded-full bg-accent">
             <Users className="h-6 w-6 text-accent-foreground" />
           </div>

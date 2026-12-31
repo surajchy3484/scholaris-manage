@@ -39,7 +39,7 @@ const trainerCardAccents = [
 ];
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="min-w-0 rounded-2xl border border-sky-200/80 bg-gradient-to-br from-card via-card to-sky-50/80 p-5 shadow-sm dark:border-indigo-900/70 dark:to-indigo-950/40">
+    <section className="dashboard-motion-block min-w-0 rounded-2xl border border-sky-200/80 bg-gradient-to-br from-card via-card to-sky-50/80 p-5 shadow-sm dark:border-indigo-900/70 dark:to-indigo-950/40">
       <h2 className="mb-4 text-lg font-semibold text-foreground">{title}</h2>
       {children}
     </section>
@@ -262,7 +262,7 @@ export function MainDashboard() {
           Refresh
         </Button>
       </div>
-      <div className="grid gap-3 rounded-2xl border border-sky-200/80 bg-white/50 p-3 shadow-sm backdrop-blur dark:border-indigo-900/70 dark:bg-slate-900/30 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="dashboard-motion-block grid gap-3 rounded-2xl border border-sky-200/80 bg-white/50 p-3 shadow-sm backdrop-blur dark:border-indigo-900/70 dark:bg-slate-900/30 sm:grid-cols-2 lg:grid-cols-4">
         <Filter
           label="Clusters / REAP Centres"
           value={centre}
@@ -368,7 +368,7 @@ export function MainDashboard() {
                 valueClass: "text-emerald-700 dark:text-emerald-300",
               },
             ].map(({ label, value, note, cardClass, valueClass }) => (
-              <div key={label} className={`rounded-2xl border p-5 ${cardClass}`}>
+              <div key={label} className={`dashboard-motion-block rounded-2xl border p-5 ${cardClass}`}>
                 <p className="text-sm text-muted-foreground">{label}</p>
                 <p className={`my-2 text-4xl font-bold ${valueClass}`}>
                   {typeof value === "number" ? value.toLocaleString() : value}
@@ -526,7 +526,7 @@ export function MainDashboard() {
           )}
           {d.sessionsAllowed ? (
             <>
-              <div className="grid gap-3 rounded-2xl border border-emerald-200/80 bg-white/50 p-3 shadow-sm backdrop-blur dark:border-emerald-900/70 dark:bg-slate-900/30 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="dashboard-motion-block grid gap-3 rounded-2xl border border-emerald-200/80 bg-white/50 p-3 shadow-sm backdrop-blur dark:border-emerald-900/70 dark:bg-slate-900/30 sm:grid-cols-2 lg:grid-cols-4">
                 <Filter
                   label="Trainers"
                   value={trainer}
@@ -675,7 +675,7 @@ export function MainDashboard() {
                   {visibleTrainerMetrics.map((t, trainerIndex) => (
                     <article
                       key={t.id}
-                      className={`overflow-hidden rounded-2xl border p-4 shadow-sm ${trainerCardAccents[trainerIndex % trainerCardAccents.length]}`}
+                      className={`dashboard-motion-block overflow-hidden rounded-2xl border p-4 shadow-sm ${trainerCardAccents[trainerIndex % trainerCardAccents.length]}`}
                     >
                       <div className="mb-3 flex items-center justify-between gap-3 border-b border-current/10 pb-3">
                         <button
@@ -723,7 +723,7 @@ export function MainDashboard() {
                   </p>
                 )}
               </Panel>
-              <details className="rounded-xl border border-blue-100 dark:border-blue-900 bg-blue-50 dark:bg-blue-950/40 p-4 text-xs text-muted-foreground">
+              <details className="dashboard-motion-block rounded-xl border border-blue-100 dark:border-blue-900 bg-blue-50 dark:bg-blue-950/40 p-4 text-xs text-muted-foreground">
                 <summary className="cursor-pointer font-semibold">
                   Calculation rules and data coverage
                 </summary>
