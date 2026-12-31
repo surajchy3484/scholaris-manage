@@ -144,7 +144,7 @@ export function StudentListTable({
     >
       <table className="w-full min-w-[1050px] text-left text-sm">
         <caption className="sr-only">
-          Student details. MCA displays the middle-assessment score, including legacy records.
+          Student details. MCA marks are hidden in this list.
         </caption>
         <thead className="sticky top-0 z-10 bg-muted">
           <tr>
@@ -227,7 +227,7 @@ export function StudentListTable({
                 <td className="px-3 py-2 tabular-nums">
                   {row.attendance_recorded ? `${row.attendance_pct}%` : "—"}
                 </td>
-                {[row.ica, row.mca, row.fca].map((v, i) => (
+                {[row.ica, null, row.fca].map((v, i) => (
                   <td key={i} className="px-3 py-2 tabular-nums">
                     {v == null ? "—" : i < 2 ? `${v}%` : v}
                   </td>
