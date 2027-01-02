@@ -1,9 +1,17 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { format, subDays, startOfWeek, startOfMonth, isAfter } from "date-fns";
+import { useNavigate, useSearch } from "@tanstack/react-router";
+import { format, parseISO } from "date-fns";
 import { BarChart3 } from "lucide-react";
 
 import { supabase } from "@/lib/academic-data";
+import { fetchAllRows } from "@/lib/fetch-all";
+import {
+  attendanceReportStartDate,
+  averageRecordedAttendance,
+  normalizeAttendanceReportRange,
+  summarizeAttendanceByStudent,
+} from "@/lib/attendance-report";
 import type { Student, AttendanceRecord } from "@/lib/types";
 import { Card } from "@/components/ui/card";
 import {
@@ -22,7 +30,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-type Range = "daily" | "weekly" | "monthly";
 type View = "student" | "class";
 
 export function AttendanceReports({
@@ -32,33 +39,46 @@ export function AttendanceReports({
   schoolId: string;
   students: Student[];
 }) {
-  const [range, setRange] = useState<Range>("weekly");
+  const search = useSearch({ from: "/schools/$schoolId" });
+  const navigate = useNavigate({ from: "/schools/$schoolId" });
+  const range = normalizeAttendanceReportRange(search.attendancePeriod);
   const [view, setView] = useState<View>("student");
+  const from = useMemo(() => attendanceReportStartDate(range), [range]);
 
-  const from = useMemo(() => {
-    const today = new Date();
-    if (range === "daily") return today;
-    if (range === "weekly") return startOfWeek(today, { weekStartsOn: 1 });
-    return startOfMonth(today);
-  }, [range]);
-
-  const { data: records = [] } = useQuery({
-    queryKey: ["attendance-range", schoolId, format(from, "yyyy-MM-dd"), range],
+  const {
+    data: records = [],
+    isPending,
+    isError,
+    error,
+  } = useQuery({
+    queryKey: ["attendance-range", schoolId, from ?? "all-time", range],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("attendance")
-        .select("*")
-        .eq("school_id", schoolId)
-        .gte("date", format(from, "yyyy-MM-dd"));
-      if (error) throw error;
-      return data as AttendanceRecord[];
+      const rows = await fetchAllRows<Omit<AttendanceRecord, "status"> & { status: string }>(
+        (start, end) => {
+          let query = supabase.from("attendance").select("*").eq("school_id", schoolId);
+          if (from) query = query.gte("date", from);
+          return query.order("id").range(start, end);
+        },
+      );
+      return rows.map((row) => ({
+        ...row,
+        status: row.status as AttendanceRecord["status"],
+      }));
     },
   });
 
+  const setRange = (value: string) => {
+    void navigate({
+      search: (previous) => ({
+        ...previous,
+        attendancePeriod: normalizeAttendanceReportRange(value),
+      }),
+    });
+  };
+
+  const summaries = summarizeAttendanceByStudent(records);
   const studentRows = students.map((s) => {
-    const recs = records.filter((r) => r.student_id === s.id);
-    const present = recs.filter((r) => r.status === "present").length;
-    const total = recs.length;
+    const { present, total } = summaries.get(s.id) ?? { present: 0, total: 0 };
     return {
       s,
       present,
@@ -80,11 +100,12 @@ export function AttendanceReports({
       <Card className="flex flex-wrap items-end gap-3 p-4">
         <div className="min-w-32 flex-1 space-y-1">
           <label className="text-xs font-medium text-muted-foreground">Report period</label>
-          <Select value={range} onValueChange={(v) => setRange(v as Range)}>
+          <Select value={range} onValueChange={setRange}>
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
+              <SelectItem value="all">All time</SelectItem>
               <SelectItem value="daily">Today</SelectItem>
               <SelectItem value="weekly">This week</SelectItem>
               <SelectItem value="monthly">This month</SelectItem>
@@ -105,11 +126,26 @@ export function AttendanceReports({
         </div>
         <div className="ml-auto flex items-center gap-2 text-sm text-muted-foreground">
           <BarChart3 className="h-4 w-4" />
-          {records.length} records
+          {isPending
+            ? "Loading records…"
+            : isError
+              ? "Unable to load records"
+              : `${records.length} records`}
         </div>
       </Card>
 
-      {view === "student" ? (
+      {isPending ? (
+        <Card className="p-4">
+          <p role="status">Loading attendance records…</p>
+        </Card>
+      ) : isError ? (
+        <Card className="p-4">
+          <p role="alert">
+            Unable to load attendance records:{" "}
+            {error instanceof Error ? error.message : "Try again."}
+          </p>
+        </Card>
+      ) : view === "student" ? (
         <Card className="overflow-hidden">
           <Table>
             <TableHeader>
@@ -157,10 +193,7 @@ export function AttendanceReports({
               {[...classGroups.entries()].map(([k, rows]) => {
                 const present = rows.reduce((n, r) => n + r.present, 0);
                 const absent = rows.reduce((n, r) => n + r.absent, 0);
-                const avg =
-                  rows.length && rows.some((r) => r.total)
-                    ? Math.round(rows.reduce((n, r) => n + r.pct, 0) / rows.length)
-                    : 0;
+                const avg = averageRecordedAttendance(rows);
                 return (
                   <TableRow key={k}>
                     <TableCell className="font-medium">Class {k.replace("-", " · Div ")}</TableCell>
@@ -177,13 +210,11 @@ export function AttendanceReports({
       )}
 
       <p className="text-xs text-muted-foreground">
-        Showing data since {format(from, "PPP")}. Only students with at least one record contribute
-        to averages.
+        {from
+          ? `Showing data since ${format(parseISO(from), "PPP")}. `
+          : "Showing all recorded attendance dates. "}
+        Only students with at least one record contribute to averages.
       </p>
     </div>
   );
 }
-
-// Silence unused imports
-void subDays;
-void isAfter;

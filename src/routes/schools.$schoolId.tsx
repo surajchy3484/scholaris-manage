@@ -12,6 +12,8 @@ import { fetchAllRows } from "@/lib/fetch-all";
 import { attendanceTotals } from "@/lib/paging";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { zodValidator, fallback } from "@tanstack/zod-adapter";
+import { z } from "zod";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
@@ -81,6 +83,11 @@ import {
 } from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/schools/$schoolId")({
+  validateSearch: zodValidator(
+    z.object({
+      attendancePeriod: fallback(z.string(), "all").default("all"),
+    }),
+  ),
   head: () => ({
     meta: [{ title: "School — SchoolRise" }],
   }),
