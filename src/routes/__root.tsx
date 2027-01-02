@@ -205,7 +205,7 @@ function Header() {
           <img
             src="/reap-logo-transparent.png"
             alt="REAP"
-            className="hidden h-10 w-10 object-contain sm:block"
+            className="hidden h-10 w-10 rounded-full bg-white p-0.5 object-contain shadow-sm ring-1 ring-white/60 sm:block"
           />
           <span className="hidden text-xs font-semibold xl:block">
             Reach Education Action Program
