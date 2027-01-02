@@ -358,14 +358,14 @@ export function ClassSessionCoverage({
       ) : (
         <>
           <p className="text-xs text-muted-foreground">
-            Green: schools completed · Blue: not completed · Grey: not recorded · White: not
+            Green: schools completed · Deep teal: not completed · Grey: not recorded · White: not
             applicable. Each school counts once. NA divisions are excluded from applicable totals.
             All applicable roster divisions must be Complete for a school to count as completed.
             Cancelled assignments are excluded. Dashboard class, centre, school and trainer
             selections apply here too. The school filter inside the details panel only filters that
             panel.
           </p>
-          <p className="rounded-lg bg-blue-50 p-3 text-sm text-blue-900 dark:bg-blue-950/40 dark:text-blue-200">
+          <p className="rounded-lg border border-dashboard-emerald/20 bg-dashboard-emerald/5 p-3 text-sm text-foreground">
             High coverage can guide ICA, MCA or FCA topic selection. It measures topic delivery, not
             student mastery. No assessment is created automatically.
           </p>
@@ -412,7 +412,7 @@ export function ClassSessionCoverage({
                         className={
                             (context === "dashboard"
                               ? "block w-full rounded-xl border border-border bg-background p-4 text-left hover:border-primary focus-visible:outline-primary "
-                              : "block w-full rounded-lg border p-3 text-left hover:border-blue-500 focus-visible:outline-blue-600 ") +
+                              : "block w-full rounded-lg border p-3 text-left hover:border-primary focus-visible:outline-primary ") +
                           (context === "dashboard" ? "dashboard-motion-block " : "") +
                           (high
                             ? context === "dashboard"
@@ -447,7 +447,7 @@ export function ClassSessionCoverage({
                             style={{ width: `${percent ?? 0}%` }}
                           />
                           <span
-                            className={context === "dashboard" ? "bg-dashboard-deep-teal" : "bg-blue-400"}
+                            className="bg-dashboard-deep-teal"
                             style={{ width: `${r.eligible ? (r.pending / r.eligible) * 100 : 0}%` }}
                           />
                           <span

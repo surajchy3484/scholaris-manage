@@ -7,13 +7,15 @@ const themeColors: ThemeColor[] = ["indigo", "emerald", "rose", "amber", "cyan",
 
 export function useTheme() {
   const [theme, setTheme] = useState<Theme>("light");
-  const [color, setColor] = useState<ThemeColor>("indigo");
+  const [color, setColor] = useState<ThemeColor>("emerald");
 
   useEffect(() => {
     const saved = (localStorage.getItem("theme") as Theme | null) ?? "light";
     const savedColor = localStorage.getItem("theme-color") as ThemeColor | null;
     setTheme(saved);
-    if (savedColor && themeColors.includes(savedColor)) setColor(savedColor);
+    if (savedColor && themeColors.includes(savedColor)) {
+      setColor(savedColor === "indigo" ? "emerald" : savedColor);
+    }
   }, []);
 
   useEffect(() => {

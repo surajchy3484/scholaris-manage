@@ -74,7 +74,8 @@ export const Route = createFileRoute("/exam-report/")({
   ),
 });
 
-const CHART_COLORS = ["#4F46E5", "#06B6D4", "#F59E0B", "#EF4444", "#10B981", "#A855F7"];
+const CHART_COLORS = ["#17764C", "#333333", "#79A98A"] as const;
+const DISTRIBUTION_COLORS = ["#17764C", "#79A98A", "#D97706", "#DC2626"] as const;
 
 function ExamReportDashboard() {
   const navigate = useNavigate();
@@ -312,7 +313,7 @@ function ExamReportDashboard() {
             <Legend />
             <Pie data={distribution} dataKey="value" nameKey="name" outerRadius={100} label>
               {distribution.map((_, i) => (
-                <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
+                <Cell key={i} fill={DISTRIBUTION_COLORS[i % DISTRIBUTION_COLORS.length]} />
               ))}
             </Pie>
           </PieChart>

@@ -26,13 +26,13 @@ function tableHtml(title: string, rows: Row[]) {
     String(v ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
   return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title>
 <style>
-  body{font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:28px;color:#1b1f3b}
+  body{font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:28px;color:#333333}
   h1{font-size:20px;margin:0 0 4px}
   .sub{color:#6b7280;font-size:12px;margin-bottom:18px}
   table{width:100%;border-collapse:collapse;font-size:12px}
-  th{background:#3949ab;color:#fff;text-align:left;padding:8px;font-weight:600}
+  th{background:#17764C;color:#fff;text-align:left;padding:8px;font-weight:600}
   td{padding:7px 8px;border-bottom:1px solid #e5e7eb}
-  tr:nth-child(even) td{background:#f7f8fc}
+  tr:nth-child(even) td{background:#F4F8F5}
   @media print{@page{size:landscape;margin:12mm}}
 </style></head><body>
 <h1>${esc(title)}</h1><p>Academic Year: ${esc(getAcademicYear() ?? "Current")}</p>

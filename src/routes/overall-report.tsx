@@ -133,7 +133,7 @@ function escapeHtml(value: unknown) {
 
 function reportShell(title: string, body: string) {
   return `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>
-  @page{size:A4;margin:11mm}body{font-family:Arial,sans-serif;color:#172033;font-size:11px;line-height:1.4;background:#f7f9fc}.report-frame{border:2px solid #173b71;border-radius:16px;padding:18px;background:#fff;box-shadow:inset 0 0 0 5px #eef2ff}.brand{display:flex;align-items:center;gap:14px;border:1px solid #c7d2fe;border-left:7px solid #e22f39;border-radius:12px;padding:10px 14px;background:linear-gradient(110deg,#eef2ff,#fff7ed);position:relative}.brand:after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:3px;border-radius:4px;background:linear-gradient(90deg,#173b71,#7c3aed,#10b981,#f59e0b,#e22f39)}h1{font-size:22px;margin:0 0 3px;color:#173b71}h2{font-size:15px;border:1px solid #c7d2fe;border-left:6px solid #7c3aed;border-radius:8px;padding:7px 10px;margin:20px 0 8px;color:#173b71;background:linear-gradient(90deg,#eef2ff,#fff)}.reap-logo{width:66px;height:66px;border-radius:50%;object-fit:cover;object-position:center}.logo{width:58px;height:58px;border:2px solid #173b71;border-radius:50%;display:grid;place-items:center;color:#e22f39;font-size:16px;font-weight:800}.muted{color:#667085}.meta{margin:10px 0 16px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 18px}.field{border:1px solid #dbe4f0;border-left:4px solid #06b6d4;border-radius:7px;padding:7px 9px;background:#fbfdff}.field b{display:inline-block;min-width:120px;color:#173b71}.summary{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.stat{border:1px solid #c7d2fe;border-top:4px solid #7c3aed;border-radius:9px;padding:10px;text-align:center;background:#fafaff}.stat:nth-child(2){border-top-color:#06b6d4}.stat:nth-child(3){border-top-color:#10b981}.stat:nth-child(4){border-top-color:#f59e0b}.stat:nth-child(5){border-top-color:#e22f39}.stat b{display:block;font-size:17px;color:#173b71}table{width:100%;border-collapse:separate;border-spacing:0;margin:9px 0 16px;border:1px solid #b8c5d9;border-radius:9px;overflow:hidden}th{background:linear-gradient(100deg,#173b71,#4f46e5);color:white;text-align:left}th,td{border-right:1px solid #d8e0ec;border-bottom:1px solid #d8e0ec;padding:7px}th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}tr:nth-child(even){background:#f7f9fc}.right{text-align:right}.footer{margin-top:20px;border-top:1px solid #d8dee9;padding-top:10px;color:#667085;font-size:10px}.signature{border:1px dashed #94a3b8;border-radius:9px;min-height:60px;padding:10px;background:#fffdf5}
+  @page{size:A4;margin:11mm}body{font-family:Arial,sans-serif;color:#333333;font-size:11px;line-height:1.4;background:#F4F8F5}.report-frame{border:2px solid #17764C;border-radius:16px;padding:18px;background:#fff;box-shadow:inset 0 0 0 5px #EDF5EF}.brand{display:flex;align-items:center;gap:14px;border:1px solid #CFE3D5;border-left:7px solid #17764C;border-radius:12px;padding:10px 14px;background:linear-gradient(110deg,#EDF5EF,#F4F8F5);position:relative}.brand:after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:3px;border-radius:4px;background:linear-gradient(90deg,#17764C,#333333,#5C9972,#84AC91,#17764C)}h1{font-size:22px;margin:0 0 3px;color:#17764C}h2{font-size:15px;border:1px solid #CFE3D5;border-left:6px solid #17764C;border-radius:8px;padding:7px 10px;margin:20px 0 8px;color:#17764C;background:linear-gradient(90deg,#EDF5EF,#fff)}.reap-logo{width:66px;height:66px;border-radius:50%;object-fit:cover;object-position:center}.logo{width:58px;height:58px;border:2px solid #17764C;border-radius:50%;display:grid;place-items:center;color:#17764C;font-size:16px;font-weight:800}.muted{color:#667085}.meta{margin:10px 0 16px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 18px}.field{border:1px solid #D9E5DC;border-left:4px solid #2A9463;border-radius:7px;padding:7px 9px;background:#F9FCFA}.field b{display:inline-block;min-width:120px;color:#17764C}.summary{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.stat{border:1px solid #CFE3D5;border-top:4px solid #17764C;border-radius:9px;padding:10px;text-align:center;background:#F7FAF8}.stat:nth-child(2){border-top-color:#2A9463}.stat:nth-child(3){border-top-color:#5C9972}.stat:nth-child(4){border-top-color:#84AC91}.stat:nth-child(5){border-top-color:#17764C}.stat b{display:block;font-size:17px;color:#17764C}table{width:100%;border-collapse:separate;border-spacing:0;margin:9px 0 16px;border:1px solid #b8c5d9;border-radius:9px;overflow:hidden}th{background:linear-gradient(100deg,#17764C,#333333);color:white;text-align:left}th,td{border-right:1px solid #d8e0ec;border-bottom:1px solid #d8e0ec;padding:7px}th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}tr:nth-child(even){background:#F4F8F5}.right{text-align:right}.footer{margin-top:20px;border-top:1px solid #d8dee9;padding-top:10px;color:#667085;font-size:10px}.signature{border:1px dashed #94a3b8;border-radius:9px;min-height:60px;padding:10px;background:#fffdf5}
   </style></head><body><div class="report-frame"><div class="brand"><img class="reap-logo" src="/reap-logo-circle.png" alt="REAP logo"><div><h1>${escapeHtml(title)}</h1><div class="muted">SchoolRise · Student Learning &amp; Performance Management System</div></div></div>${body}<div class="footer">This is a computer-generated report. Academic Year: ${escapeHtml(getAcademicYear() ?? "Current")} · REAP / SchoolRise</div></div></body></html>`;
 }
 
@@ -715,7 +715,7 @@ function StudentPreview({
   const rank = studentRank(student, allStudents);
   return (
     <Card className="relative overflow-hidden rounded-2xl border-2 border-primary/40 bg-gradient-to-br from-card via-card to-primary/5 p-6 shadow-elegant before:absolute before:inset-2 before:rounded-xl before:border before:border-primary/15">
-      <div className="relative z-10 flex items-start gap-3 rounded-xl border border-primary/20 border-b-4 border-b-destructive bg-gradient-to-r from-primary/5 via-card to-warm/10 p-4 pb-4">
+      <div className="relative z-10 flex items-start gap-3 rounded-xl border border-primary/20 border-b-4 border-b-dashboard-emerald bg-gradient-to-r from-primary/5 via-card to-dashboard-emerald/10 p-4 pb-4">
         <img
           src="/reap-logo-circle.png"
           alt="REAP logo"
@@ -731,7 +731,7 @@ function StudentPreview({
           <Printer className="h-4 w-4" /> Download PDF
         </Button>
       </div>
-      <div className="relative z-10 mt-6 grid gap-3 rounded-xl border border-cyan-200/70 bg-cyan-50/30 p-3 sm:grid-cols-2">
+      <div className="relative z-10 mt-6 grid gap-3 rounded-xl border border-dashboard-emerald/20 bg-dashboard-emerald/5 p-3 sm:grid-cols-2">
         <Info label="School Name" value={student.school_name} />
         <Info label="Student Name" value={student.name} />
         <Info label="Student ID" value={student.student_code} />
@@ -739,7 +739,7 @@ function StudentPreview({
         <Info label="Class" value={student.class} />
         <Info label="Section / Division" value={student.division} />
       </div>
-      <h3 className="relative z-10 mt-7 rounded-lg border border-violet-200 border-l-4 border-l-violet-500 bg-violet-50/50 px-3 py-2 font-display text-lg font-semibold text-primary">
+      <h3 className="relative z-10 mt-7 rounded-lg border border-dashboard-emerald/20 border-l-4 border-l-dashboard-emerald bg-dashboard-emerald/5 px-3 py-2 font-display text-lg font-semibold text-primary">
         ACADEMIC PERFORMANCE
       </h3>
       <table className="relative z-10 mt-3 w-full overflow-hidden rounded-xl border-2 border-primary/20 border-collapse text-sm">
@@ -776,7 +776,7 @@ function StudentPreview({
           ))}
         </tbody>
       </table>
-      <div className="relative z-10 mt-5 grid gap-3 rounded-xl border border-orange-200 bg-orange-50/30 p-3 sm:grid-cols-5">
+      <div className="relative z-10 mt-5 grid gap-3 rounded-xl border border-dashboard-emerald/20 bg-dashboard-emerald/5 p-3 sm:grid-cols-5">
         <Metric label="Total Marks" value="50" />
         <Metric label="Obtained" value={total} />
         <Metric label="Percentage" value={`${studentPercentage(student)}%`} />

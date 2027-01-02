@@ -72,7 +72,7 @@ function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary/10 via-background to-warm/40">
+    <div className="min-h-screen bg-gradient-to-br from-primary/10 via-background to-dashboard-emerald/10">
       <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-10">
         <motion.div
           initial={{ opacity: 0, y: 8 }}

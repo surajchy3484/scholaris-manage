@@ -33,7 +33,7 @@ export type ReportOptions = {
   duplicates: number;
 };
 export const analyticsStyles = `
-.va{color:#172033;background:#fff;font:12px/1.5 Arial,sans-serif;padding:20px;border-radius:12px;overflow-wrap:anywhere}.va *{box-sizing:border-box}.va h2{font-size:21px;color:#243d78;margin:0 0 12px}.va h3{font-size:16px;color:#243d78;border-left:5px solid #7c3aed;background:#eef2ff;padding:9px;margin:22px 0 12px;break-after:avoid}.va h4{margin:14px 0 6px;color:#334155}.va p{margin:8px 0}.va .va-muted{color:#64748b}.va .va-note{padding:12px;background:#fff7ed;border:1px solid #fed7aa;border-radius:8px}.va .va-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;break-inside:avoid}.va .va-stat{border:1px solid #ddd6fe;border-top:4px solid #7c3aed;border-radius:8px;padding:12px}.va .va-stat:nth-child(2){border-top-color:#0891b2}.va .va-stat:nth-child(3){border-top-color:#059669}.va .va-stat:nth-child(4){border-top-color:#d97706}.va .va-stat b{display:block;font-size:20px}.va table{border-collapse:collapse;width:100%;margin:10px 0;font-size:11px;table-layout:fixed;border-radius:0}.va th{background:#243d78;color:#fff;text-align:left}.va td,.va th{padding:7px;border:1px solid #cbd5e1;overflow-wrap:anywhere}.va tr{break-inside:avoid}.va tr:nth-child(even){background:#f8fafc}.va .va-selected{background:#ede9fe!important;font-weight:bold}.va thead{display:table-header-group}.va .va-bar{display:grid;grid-template-columns:minmax(110px,32%) 1fr 85px;gap:8px;align-items:center;margin:6px 0;break-inside:avoid}.va .va-track{height:12px;background:#e2e8f0;border-radius:5px;overflow:hidden}.va .va-fill{height:100%;min-width:0;background:#7c3aed}.va .va-chart{padding:12px;border:1px solid #e2e8f0;border-radius:8px;margin:10px 0;break-inside:avoid}.va .va-focus{border-left:4px solid;padding:8px 12px;margin:7px 0;break-inside:avoid}.va svg{width:100%;height:auto;display:block}.va .va-remarks{white-space:pre-wrap;border:1px dashed #94a3b8;padding:14px;min-height:80px}.va .va-legend{display:flex;gap:18px;flex-wrap:wrap}.va .va-page{break-inside:avoid}
+.va{color:#172033;background:#fff;font:12px/1.5 Arial,sans-serif;padding:20px;border-radius:12px;overflow-wrap:anywhere}.va *{box-sizing:border-box}.va h2{font-size:21px;color:#333333;margin:0 0 12px}.va h3{font-size:16px;color:#333333;border-left:5px solid #17764C;background:#EDF5EF;padding:9px;margin:22px 0 12px;break-after:avoid}.va h4{margin:14px 0 6px;color:#334155}.va p{margin:8px 0}.va .va-muted{color:#64748b}.va .va-note{padding:12px;background:#fff7ed;border:1px solid #fed7aa;border-radius:8px}.va .va-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;break-inside:avoid}.va .va-stat{border:1px solid #CFE3D5;border-top:4px solid #17764C;border-radius:8px;padding:12px}.va .va-stat:nth-child(2){border-top-color:#2A9463}.va .va-stat:nth-child(3){border-top-color:#059669}.va .va-stat:nth-child(4){border-top-color:#d97706}.va .va-stat b{display:block;font-size:20px}.va table{border-collapse:collapse;width:100%;margin:10px 0;font-size:11px;table-layout:fixed;border-radius:0}.va th{background:#333333;color:#fff;text-align:left}.va td,.va th{padding:7px;border:1px solid #cbd5e1;overflow-wrap:anywhere}.va tr{break-inside:avoid}.va tr:nth-child(even){background:#f8fafc}.va .va-selected{background:#E6F4EB!important;font-weight:bold}.va thead{display:table-header-group}.va .va-bar{display:grid;grid-template-columns:minmax(110px,32%) 1fr 85px;gap:8px;align-items:center;margin:6px 0;break-inside:avoid}.va .va-track{height:12px;background:#e2e8f0;border-radius:5px;overflow:hidden}.va .va-fill{height:100%;min-width:0;background:#17764C}.va .va-chart{padding:12px;border:1px solid #e2e8f0;border-radius:8px;margin:10px 0;break-inside:avoid}.va .va-focus{border-left:4px solid;padding:8px 12px;margin:7px 0;break-inside:avoid}.va svg{width:100%;height:auto;display:block}.va .va-remarks{white-space:pre-wrap;border:1px dashed #94a3b8;padding:14px;min-height:80px}.va .va-legend{display:flex;gap:18px;flex-wrap:wrap}.va .va-page{break-inside:avoid}
 @media(max-width:600px){.va{padding:10px}.va .va-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.va .va-bar{grid-template-columns:35% 1fr 70px}.va td,.va th{padding:4px;font-size:10px}}
 @media print{.va{padding:0;font-size:10px}.va h3{margin-top:16px}.va .va-chart{box-shadow:none}.va *{-webkit-print-color-adjust:exact;print-color-adjust:exact}thead{display:table-header-group}tr{break-inside:avoid}.report-frame{border:0!important;padding:0!important;box-shadow:none!important}}
 `;
@@ -55,7 +55,7 @@ const stats = (s: AnalyticsView["summary"]) =>
 function bars(
   title: string,
   rows: { name: string; value: number | null; color?: string }[],
-  color = "#7c3aed",
+  color = "#17764C",
   percent = true,
 ) {
   if (!rows.length) return `<p class="va-muted">${escape(title)}: no data available.</p>`;
@@ -105,7 +105,7 @@ function trendChart(view: Pick<AnalyticsView, "trend">) {
           .join("")
       );
     };
-    out += `<div class="va-chart"><h4>Assessment performance trend${start ? " (continued)" : ""}</h4><svg viewBox="0 0 650 210" role="img" aria-label="Average score and correct rate across dated assessments">${[0, 25, 50, 75, 100].map((v) => `<line x1="45" x2="605" y1="${y(v)}" y2="${y(v)}" stroke="#e2e8f0"/><text x="4" y="${y(v) + 4}" font-size="10">${v}%</text>`).join("")}${series("score", "#7c3aed")}${series("rate", "#0891b2")}${rows.map((r, i) => `<text x="${x(i)}" y="193" text-anchor="middle" font-size="10">${start + i + 1}</text>`).join("")}</svg><div class="va-legend"><span style="color:#7c3aed">● Score</span><span style="color:#0891b2">● Correct rate</span></div><p class="va-muted">${rows.map((r, i) => `${start + i + 1}: ${escape(r.assessment.name)} (${escape(r.assessment.date)})`).join(" · ")}</p></div>`;
+    out += `<div class="va-chart"><h4>Assessment performance trend${start ? " (continued)" : ""}</h4><svg viewBox="0 0 650 210" role="img" aria-label="Average score and correct rate across dated assessments">${[0, 25, 50, 75, 100].map((v) => `<line x1="45" x2="605" y1="${y(v)}" y2="${y(v)}" stroke="#e2e8f0"/><text x="4" y="${y(v) + 4}" font-size="10">${v}%</text>`).join("")}${series("score", "#17764C")}${series("rate", "#2A9463")}${rows.map((r, i) => `<text x="${x(i)}" y="193" text-anchor="middle" font-size="10">${start + i + 1}</text>`).join("")}</svg><div class="va-legend"><span style="color:#17764C">● Score</span><span style="color:#2A9463">● Correct rate</span></div><p class="va-muted">${rows.map((r, i) => `${start + i + 1}: ${escape(r.assessment.name)} (${escape(r.assessment.date)})`).join(" · ")}</p></div>`;
   }
   return out;
 }
@@ -128,7 +128,7 @@ function areaSection(title: string, rows: Area[], t: Thresholds) {
     bars(
       "Correct rate · highest to lowest",
       rows.map((a) => ({ name: a.name, value: a.rate })),
-      "#0891b2",
+      "#2A9463",
     ) + areaTable(rows, t),
   );
 }
@@ -316,7 +316,7 @@ function cohortReportSections(view: AnalyticsView, options: ReportOptions) {
         name,
         value: view.compare.filter((r) => classify(r.score, t).status === name).length,
       })),
-      "#0891b2",
+      "#2A9463",
       false,
     ),
   );
@@ -465,7 +465,7 @@ export function schoolPerformanceReport(
       bars(
         "Correct-rate percentage · 0–100%",
         rows.map((r) => ({ name: label(r), value: r.rate })),
-        "#0891b2",
+        "#2A9463",
       ),
     )}
     ${section(
@@ -477,7 +477,7 @@ export function schoolPerformanceReport(
           value: rows.filter((r) => classify(r.score, thresholds).status === name).length,
           color: colors[i],
         })),
-        "#7c3aed",
+        "#17764C",
         false,
       ),
     )}

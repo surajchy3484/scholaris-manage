@@ -4,10 +4,10 @@ import type { LucideIcon } from "lucide-react";
 
 const TONES = {
   primary: "from-primary to-primary-glow text-primary-foreground",
-  cyan: "from-[oklch(0.7_0.16_210)] to-[oklch(0.75_0.18_190)] text-primary-foreground",
-  sunset: "from-[oklch(0.72_0.19_40)] to-[oklch(0.68_0.24_15)] text-primary-foreground",
-  success: "from-[oklch(0.66_0.17_155)] to-[oklch(0.72_0.16_175)] text-primary-foreground",
-  violet: "from-[oklch(0.62_0.24_305)] to-[oklch(0.58_0.22_265)] text-primary-foreground",
+  cyan: "from-dashboard-teal to-dashboard-deep-teal text-dashboard-on-strong",
+  sunset: "from-dashboard-jade to-dashboard-deep-teal text-dashboard-on-strong",
+  success: "from-dashboard-emerald to-dashboard-teal text-dashboard-on-strong",
+  violet: "from-[#333333] to-dashboard-deep-teal text-white",
 } as const;
 
 export function StatCard({

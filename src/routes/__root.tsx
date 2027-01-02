@@ -35,6 +35,7 @@ import { setupOffline } from "@/lib/pwa";
 import { BrandName } from "@/components/brand";
 import { SupportNotificationBell } from "@/components/support-notification-bell";
 import { supabase } from "@/integrations/supabase/client";
+import { useTheme } from "@/hooks/use-theme";
 
 function NotFoundComponent() {
   return (
@@ -94,7 +95,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { name: "theme-color", content: "#4f46e5" },
+      { name: "theme-color", content: "#17764c" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-title", content: "SchoolRise" },
       { title: "Dashboard — SchoolRise" },
@@ -298,6 +299,7 @@ function AuthGate({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
+  useTheme();
   const { queryClient } = Route.useRouteContext();
   const { isAuthed, ready } = useAuth();
   useEffect(() => setupOffline(), []);

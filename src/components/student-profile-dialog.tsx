@@ -93,7 +93,7 @@ export function StudentProfileDialog({
                   <YAxis domain={[0, 100]} fontSize={11} />
                   <Tooltip />
                   <Legend />
-                  <Bar dataKey="value" name="Score" fill="#4F46E5" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="value" name="Score" fill="var(--primary)" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

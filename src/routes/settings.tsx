@@ -23,8 +23,8 @@ export const Route = createFileRoute("/settings")({
 });
 
 const COLOR_OPTIONS: { value: ThemeColor; label: string; swatch: string }[] = [
+  { value: "emerald", label: "REAP Green", swatch: "#17764C" },
   { value: "indigo", label: "Indigo", swatch: "oklch(0.55 0.22 265)" },
-  { value: "emerald", label: "Emerald", swatch: "oklch(0.55 0.17 160)" },
   { value: "rose", label: "Rose", swatch: "oklch(0.58 0.2 350)" },
   { value: "amber", label: "Amber", swatch: "oklch(0.62 0.17 75)" },
   { value: "cyan", label: "Cyan", swatch: "oklch(0.58 0.16 205)" },
@@ -114,7 +114,7 @@ function SettingsPage() {
               ))}
             </div>
             <p className="mt-2 text-xs text-muted-foreground">
-              Changes apply across the dashboard and are saved on this device.
+              REAP Green is the default. Changes apply across the app and are saved on this device.
             </p>
           </div>
         </Card>

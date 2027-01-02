@@ -149,7 +149,7 @@ export function StudentHistory({
               <Line
                 key={key}
                 dataKey={key}
-                stroke={["#4f46e5", "#f97316", "#10b981", "#06b6d4"][i]}
+                stroke={["#17764C", "#333333", "#79A98A", "#2A9463"][i]}
                 connectNulls={false}
               />
             ))}

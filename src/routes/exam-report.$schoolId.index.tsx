@@ -306,9 +306,9 @@ function SchoolExamDashboard() {
           <YAxis fontSize={11} domain={[0, 100]} />
           <Tooltip />
           <Legend />
-          <Bar dataKey="ICA" fill="#4F46E5" radius={[6, 6, 0, 0]} />
-          <Bar dataKey="MCA" fill="#F59E0B" radius={[6, 6, 0, 0]} />
-          <Bar dataKey="FCA" fill="#06B6D4" radius={[6, 6, 0, 0]} />
+          <Bar dataKey="ICA" fill="#17764C" radius={[6, 6, 0, 0]} />
+          <Bar dataKey="MCA" fill="#333333" radius={[6, 6, 0, 0]} />
+          <Bar dataKey="FCA" fill="#79A98A" radius={[6, 6, 0, 0]} />
         </BarChart>
       </ChartCard>
     </div>
