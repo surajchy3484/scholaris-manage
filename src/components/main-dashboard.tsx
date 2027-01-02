@@ -661,15 +661,25 @@ export function MainDashboard() {
                 </Button>
               </div>
               <Panel title="Unit-wise Session Completion">
-                <div className="overflow-auto">
-                  <table className="w-full text-left text-sm">
-                    <thead>
-                      <tr className="text-muted-foreground">
-                        <th>Unit</th>
-                        <th>Total Sessions Planned</th>
-                        <th>Completed</th>
-                        <th>Remaining</th>
-                        <th>Completion (%)</th>
+                <div className="overflow-x-auto rounded-xl border border-border">
+                  <table className="w-full min-w-[42rem] text-left text-sm">
+                    <thead className="bg-dashboard-deep-teal text-dashboard-on-strong">
+                      <tr>
+                        <th scope="col" className="px-4 py-3 text-left font-semibold">
+                          Unit
+                        </th>
+                        <th scope="col" className="px-4 py-3 text-right font-semibold">
+                          Planned
+                        </th>
+                        <th scope="col" className="px-4 py-3 text-right font-semibold">
+                          Completed
+                        </th>
+                        <th scope="col" className="px-4 py-3 text-right font-semibold">
+                          Remaining
+                        </th>
+                        <th scope="col" className="px-4 py-3 text-right font-semibold">
+                          Completion
+                        </th>
                       </tr>
                     </thead>
                     <tbody>
@@ -683,13 +693,32 @@ export function MainDashboard() {
                             completed = rows.reduce((n, s) => n + s.completed, 0),
                             remaining = totalPlanned - completed - na;
                           return (
-                            <tr key={u} className="border-t">
-                              <td className="py-3 font-medium">{u}</td>
-                              <td>{planned}</td>
-                              <td>{completed}</td>
-                              <td>{remaining}</td>
-                              <td>
-                                {planned ? pct(percentage(completed, planned)) : "Not Planned"}
+                            <tr
+                              key={u}
+                              className="border-t border-border odd:bg-card even:bg-muted/30 transition-colors hover:bg-dashboard-emerald/5"
+                            >
+                              <th scope="row" className="px-4 py-3 font-semibold text-foreground">
+                                {u}
+                              </th>
+                              <td className="px-4 py-3 text-right font-medium tabular-nums">
+                                {planned}
+                              </td>
+                              <td className="px-4 py-3 text-right font-semibold tabular-nums">
+                                {completed}
+                              </td>
+                              <td className="px-4 py-3 text-right font-medium tabular-nums">
+                                {remaining}
+                              </td>
+                              <td className="px-4 py-3 text-right">
+                                {planned > 0 ? (
+                                  <span className="inline-flex min-w-24 justify-center rounded-full bg-dashboard-emerald/10 px-3 py-1 font-semibold text-dashboard-emerald">
+                                    {pct(percentage(completed, planned))}
+                                  </span>
+                                ) : (
+                                  <span className="inline-flex min-w-24 justify-center rounded-full bg-muted px-3 py-1 font-medium text-muted-foreground">
+                                    Not Planned
+                                  </span>
+                                )}
                               </td>
                             </tr>
                           );
