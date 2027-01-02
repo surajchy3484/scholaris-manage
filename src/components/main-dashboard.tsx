@@ -331,9 +331,22 @@ export function MainDashboard() {
     attendanceRange === "week" ? (d?.cohorts ?? []) : [...historicalCohorts.values()];
   const centres = [...new Set(d?.schools.map((s) => s.group_name) ?? [])].sort();
   const classes = [
-    ...new Set(["5", "6", "7", "8", "9", ...(d?.cohorts.map((c) => c.class) ?? [])]),
+    ...new Set([
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      ...(d?.cohorts.map((c) => c.class) ?? []),
+      ...(d?.attendance.map((row) => row.class) ?? []),
+    ]),
   ].sort();
-  const divisions = [...new Set(d?.cohorts.map((c) => c.division || "__blank__") ?? [])].sort();
+  const divisions = [
+    ...new Set([
+      ...(d?.cohorts.map((c) => c.division || "__blank__") ?? []),
+      ...(d?.attendance.map((row) => row.division || "__blank__") ?? []),
+    ]),
+  ].sort();
   return (
     <div
       aria-busy={query.isFetching}

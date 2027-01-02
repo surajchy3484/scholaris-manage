@@ -79,6 +79,9 @@ export function StudentHistory({
   ]
     .filter(Boolean)
     .sort();
+  const attendanceSchoolNames = new Map(
+    data.enrollments.map((enrollment) => [enrollment.school_id, enrollment.school_name]),
+  );
   const chart = years
     .filter((year) => !selected.length || selected.includes(year))
     .map((year) => {
@@ -351,6 +354,7 @@ export function StudentHistory({
                 <thead className="sticky top-0 bg-muted text-muted-foreground">
                   <tr>
                     <th scope="col" className="px-3 py-2">Date</th>
+                    <th scope="col" className="px-3 py-2">School</th>
                     <th scope="col" className="px-3 py-2">Academic year</th>
                     <th scope="col" className="px-3 py-2">Status</th>
                   </tr>
@@ -359,6 +363,7 @@ export function StudentHistory({
                   {(attendanceRecords.data?.rows ?? []).map((record) => (
                     <tr key={record.id} className="border-t border-border">
                       <td className="px-3 py-2 tabular-nums">{record.date}</td>
+                      <td className="px-3 py-2">{attendanceSchoolNames.get(record.school_id) ?? "—"}</td>
                       <td className="px-3 py-2">{record.academic_year || "—"}</td>
                       <td className="px-3 py-2 capitalize">{record.status}</td>
                     </tr>

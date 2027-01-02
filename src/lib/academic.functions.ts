@@ -229,7 +229,7 @@ export const listStudentAttendanceHistory = createServerFn({ method: "POST" })
     const profile = await requirePermission(data.token, "exam_report", "view");
     let query = (await db())
       .from("attendance")
-      .select("id,date,status,academic_year", { count: "exact" })
+      .select("id,school_id,date,status,academic_year", { count: "exact" })
       .eq("student_id", data.studentId)
       .order("date", { ascending: false })
       .order("id", { ascending: false });
