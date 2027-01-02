@@ -196,7 +196,9 @@ function historicalAttendanceTimeline(rows: AttendanceMetric[], monthly: boolean
       expected: 0,
       recorded: 0,
       name: new Date(`${monthly ? `${key}-15` : key}T12:00:00Z`).toLocaleDateString("en-IN", {
-        ...(monthly ? { month: "short", year: "numeric" } : { day: "numeric", month: "short", year: "numeric" }),
+        ...(monthly
+          ? { month: "short", year: "numeric" }
+          : { day: "numeric", month: "short", year: "numeric" }),
         timeZone: "Asia/Kolkata",
       }),
     };
@@ -207,7 +209,12 @@ function historicalAttendanceTimeline(rows: AttendanceMetric[], monthly: boolean
   }
   return [...grouped.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([id, row]) => ({ id, ...row, hasRecords: true, percentage: percentage(row.present, row.expected) }));
+    .map(([id, row]) => ({
+      id,
+      ...row,
+      hasRecords: true,
+      percentage: percentage(row.present, row.expected),
+    }));
 }
 
 export function MainDashboard() {
@@ -563,7 +570,11 @@ export function MainDashboard() {
                     </Select>
                   </label>
                   {attendanceRange === "week" && (
-                    <div className="flex flex-wrap items-end gap-2" role="group" aria-label="Weekly attendance controls">
+                    <div
+                      className="flex flex-wrap items-end gap-2"
+                      role="group"
+                      aria-label="Weekly attendance controls"
+                    >
                       <Button
                         variant="outline"
                         aria-label="Previous week"
@@ -577,7 +588,9 @@ export function MainDashboard() {
                           aria-label="Week containing"
                           type="date"
                           value={week}
-                          onChange={(e) => e.target.value && setChosenWeek(weekStart(e.target.value))}
+                          onChange={(e) =>
+                            e.target.value && setChosenWeek(weekStart(e.target.value))
+                          }
                           className="rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground"
                         />
                       </label>
@@ -613,123 +626,126 @@ export function MainDashboard() {
                 </div>
               </div>
               {!attendanceRangeReady ? (
-                <p role="status" className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">
+                <p
+                  role="status"
+                  className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground"
+                >
                   Choose both a start date and an end date to view attendance.
                 </p>
               ) : (
-              <>
-              <div className="grid gap-5 xl:grid-cols-2">
-                <Panel title={`${attendanceLabel} attendance by ${attendanceRange === "week" || !monthlyAttendance ? "date" : "month"}`}>
-                  <p className="mb-3 text-sm text-muted-foreground">
-                    Weighted attendance for this period:{" "}
-                      <strong className="text-dashboard-emerald">
-                      {pct(weekly.percentage)}
-                    </strong>
-                  </p>
-                  <AttendanceBars
-                    rows={attendanceTimeline}
-                    {...(attendanceRange !== "week"
-                      ? { minWidth: Math.max(760, attendanceTimeline.length * 46) }
-                      : {})}
-                  />
-                  <div className="grid gap-2 text-sm">
-                    {attendanceTimeline.map((r) => (
-                      <div
-                        key={r.id}
-                        className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border/70 py-2"
-                      >
-                        <span className="text-muted-foreground">{r.name}</span>
-                        <span className="text-right font-medium tabular-nums">
-                          {r.hasRecords
-                            ? `${r.present} / ${r.expected} · ${pct(r.percentage)} · ${r.expected - r.recorded} unmarked`
-                            : "Attendance Not Recorded"}
-                        </span>
+                <>
+                  <div className="grid gap-5 xl:grid-cols-2">
+                    <Panel
+                      title={`${attendanceLabel} attendance by ${attendanceRange === "week" || !monthlyAttendance ? "date" : "month"}`}
+                    >
+                      <p className="mb-3 text-sm text-muted-foreground">
+                        Weighted attendance for this period:{" "}
+                        <strong className="text-dashboard-emerald">{pct(weekly.percentage)}</strong>
+                      </p>
+                      <AttendanceBars
+                        rows={attendanceTimeline}
+                        {...(attendanceRange !== "week"
+                          ? { minWidth: Math.max(760, attendanceTimeline.length * 46) }
+                          : {})}
+                      />
+                      <div className="grid gap-2 text-sm">
+                        {attendanceTimeline.map((r) => (
+                          <div
+                            key={r.id}
+                            className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border/70 py-2"
+                          >
+                            <span className="text-muted-foreground">{r.name}</span>
+                            <span className="text-right font-medium tabular-nums">
+                              {r.hasRecords
+                                ? `${r.present} / ${r.expected} · ${pct(r.percentage)} · ${r.expected - r.recorded} unmarked`
+                                : "Attendance Not Recorded"}
+                            </span>
+                          </div>
+                        ))}
                       </div>
-                    ))}
-                  </div>
-                </Panel>
-                <Panel title={`School-wise ${attendanceLabel} Attendance`}>
-                  <p className="mb-2 text-xs text-muted-foreground">
-                    {schoolRows.length} schools · scroll inside the chart to see all
-                  </p>
-                  <div
-                    className="h-[280px] overflow-y-auto overscroll-contain"
-                    tabIndex={0}
-                    role="region"
-                    aria-label="School attendance chart; scroll to see all schools"
-                  >
-                    <AttendanceBars rows={schoolRows} horizontal onSchool={setSchool} />
-                  </div>
-                  <div className="mt-3 max-h-48 overflow-auto">
-                    {schoolRows.map((s) => (
-                      <button
-                        key={s.id}
-                        onClick={() => {
-                          setSchool(s.id);
-                          setDivision("");
-                        }}
-                        className="flex w-full justify-between gap-3 border-b border-border/70 py-3 text-left text-sm hover:text-primary"
+                    </Panel>
+                    <Panel title={`School-wise ${attendanceLabel} Attendance`}>
+                      <p className="mb-2 text-xs text-muted-foreground">
+                        {schoolRows.length} schools · scroll inside the chart to see all
+                      </p>
+                      <div
+                        className="h-[280px] overflow-y-auto overscroll-contain"
+                        tabIndex={0}
+                        role="region"
+                        aria-label="School attendance chart; scroll to see all schools"
                       >
-                        <span>{s.name}</span>
-                        <span>
-                          {s.expected
-                            ? `${s.present} / ${s.expected} · ${pct(s.percentage)}`
-                            : "Attendance Not Recorded"}
-                        </span>
-                      </button>
-                    ))}
+                        <AttendanceBars rows={schoolRows} horizontal onSchool={setSchool} />
+                      </div>
+                      <div className="mt-3 max-h-48 overflow-auto">
+                        {schoolRows.map((s) => (
+                          <button
+                            key={s.id}
+                            onClick={() => {
+                              setSchool(s.id);
+                              setDivision("");
+                            }}
+                            className="flex w-full justify-between gap-3 border-b border-border/70 py-3 text-left text-sm hover:text-primary"
+                          >
+                            <span>{s.name}</span>
+                            <span>
+                              {s.expected
+                                ? `${s.present} / ${s.expected} · ${pct(s.percentage)}`
+                                : "Attendance Not Recorded"}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </Panel>
                   </div>
-                </Panel>
-              </div>
-              {school && (
-                <Panel title="Class-wise and division-wise attendance">
-                  <div className="overflow-auto">
-                    <table className="w-full text-left text-sm">
-                      <thead>
-                        <tr>
-                          <th>Class</th>
-                          <th>Division</th>
-                          <th>Present</th>
-                          <th>Expected</th>
-                          <th>Attendance</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {attendanceCohorts
-                          .filter((c) => c.school_id === school)
-                          .map((c) => {
-                            const n = sumAttendance(
-                              d.attendance.filter(
-                                (r) =>
-                                  r.school_id === school &&
-                                  r.class === c.class &&
-                                  r.division === c.division,
-                              ),
-                            );
-                            return (
-                              <tr key={`${c.class}/${c.division}`} className="border-t">
-                                <td className="py-2">{c.class}</td>
-                                <td>{c.division || "No division"}</td>
-                                <td>{n.present}</td>
-                                <td>{n.expected || "—"}</td>
-                                <td>
-                                  {n.expected ? pct(n.percentage) : "Attendance Not Recorded"}
-                                </td>
-                              </tr>
-                            );
-                          })}
-                      </tbody>
-                    </table>
-                  </div>
-                </Panel>
-              )}
-              <p className="text-xs text-muted-foreground">
-                Expected uses the selected academic-year roster for a week, or each record’s own
-                academic-year roster for historical dates. Totals add student-days; days without
-                attendance marks are excluded, not treated as absent. This is recorded-cohort
-                coverage, not a scheduled-school-days rate.
-              </p>
-              </>
+                  {school && (
+                    <Panel title="Class-wise and division-wise attendance">
+                      <div className="overflow-auto">
+                        <table className="w-full text-left text-sm">
+                          <thead>
+                            <tr>
+                              <th>Class</th>
+                              <th>Division</th>
+                              <th>Present</th>
+                              <th>Expected</th>
+                              <th>Attendance</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {attendanceCohorts
+                              .filter((c) => c.school_id === school)
+                              .map((c) => {
+                                const n = sumAttendance(
+                                  d.attendance.filter(
+                                    (r) =>
+                                      r.school_id === school &&
+                                      r.class === c.class &&
+                                      r.division === c.division,
+                                  ),
+                                );
+                                return (
+                                  <tr key={`${c.class}/${c.division}`} className="border-t">
+                                    <td className="py-2">{c.class}</td>
+                                    <td>{c.division || "No division"}</td>
+                                    <td>{n.present}</td>
+                                    <td>{n.expected || "—"}</td>
+                                    <td>
+                                      {n.expected ? pct(n.percentage) : "Attendance Not Recorded"}
+                                    </td>
+                                  </tr>
+                                );
+                              })}
+                          </tbody>
+                        </table>
+                      </div>
+                    </Panel>
+                  )}
+                  <p className="text-xs text-muted-foreground">
+                    Expected uses the selected academic-year roster for a week, or each record’s own
+                    academic-year roster for historical dates. Totals add student-days; days without
+                    attendance marks are excluded, not treated as absent. This is recorded-cohort
+                    coverage, not a scheduled-school-days rate.
+                  </p>
+                </>
               )}
             </>
           ) : (
@@ -752,78 +768,78 @@ export function MainDashboard() {
                   </p>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <Filter
-                  label="Trainers"
-                  value={trainer}
-                  onChange={(v) => {
-                    setTrainer(v);
-                    setSession("");
-                  }}
-                  options={d.trainers}
-                />
-                <Filter
-                  label="Units"
-                  value={unit}
-                  onChange={(v) => {
-                    setUnit(v);
-                    setSession("");
-                  }}
-                  options={units.map((id) => ({ id, name: id }))}
-                />
-                <Filter
-                  label="Sessions"
-                  value={session}
-                  onChange={setSession}
-                  options={d.sessionOptions.map((s) => ({
-                    id: s.id,
-                    name: `${s.unit}: ${s.name} (${s.id.slice(0, 8)})`,
-                  }))}
-                />
-                <Filter
-                  label="Session status"
-                  value={status}
-                  onChange={setStatus}
-                  options={statuses.map((id) => ({ id, name: id }))}
-                />
-                <label className="grid gap-2 text-sm font-medium text-foreground">
-                  Completion updated from
-                  <input
-                    type="date"
-                    value={from}
-                    onChange={(e) => {
-                      setFrom(e.target.value);
-                      if (to && e.target.value > to) setTo("");
+                  <Filter
+                    label="Trainers"
+                    value={trainer}
+                    onChange={(v) => {
+                      setTrainer(v);
+                      setSession("");
                     }}
-                    className="rounded-xl border border-border bg-background px-3 py-2.5 text-sm text-foreground shadow-xs transition-colors focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
+                    options={d.trainers}
                   />
-                </label>
-                <label className="grid gap-2 text-sm font-medium text-foreground">
-                  Completion updated to
-                  <input
-                    type="date"
-                    value={to}
-                    min={from}
-                    onChange={(e) => setTo(e.target.value)}
-                    className="rounded-xl border border-border bg-background px-3 py-2.5 text-sm text-foreground shadow-xs transition-colors focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
+                  <Filter
+                    label="Units"
+                    value={unit}
+                    onChange={(v) => {
+                      setUnit(v);
+                      setSession("");
+                    }}
+                    options={units.map((id) => ({ id, name: id }))}
                   />
-                </label>
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setCentre("");
-                    setClass("");
-                    setSchool("");
-                    setDivision("");
-                    setTrainer("");
-                    setUnit("");
-                    setSession("");
-                    setStatus("");
-                    setFrom("");
-                    setTo("");
-                  }}
-                >
-                  Reset filters
-                </Button>
+                  <Filter
+                    label="Sessions"
+                    value={session}
+                    onChange={setSession}
+                    options={d.sessionOptions.map((s) => ({
+                      id: s.id,
+                      name: `${s.unit}: ${s.name} (${s.id.slice(0, 8)})`,
+                    }))}
+                  />
+                  <Filter
+                    label="Session status"
+                    value={status}
+                    onChange={setStatus}
+                    options={statuses.map((id) => ({ id, name: id }))}
+                  />
+                  <label className="grid gap-2 text-sm font-medium text-foreground">
+                    Completion updated from
+                    <input
+                      type="date"
+                      value={from}
+                      onChange={(e) => {
+                        setFrom(e.target.value);
+                        if (to && e.target.value > to) setTo("");
+                      }}
+                      className="rounded-xl border border-border bg-background px-3 py-2.5 text-sm text-foreground shadow-xs transition-colors focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
+                    />
+                  </label>
+                  <label className="grid gap-2 text-sm font-medium text-foreground">
+                    Completion updated to
+                    <input
+                      type="date"
+                      value={to}
+                      min={from}
+                      onChange={(e) => setTo(e.target.value)}
+                      className="rounded-xl border border-border bg-background px-3 py-2.5 text-sm text-foreground shadow-xs transition-colors focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
+                    />
+                  </label>
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setCentre("");
+                      setClass("");
+                      setSchool("");
+                      setDivision("");
+                      setTrainer("");
+                      setUnit("");
+                      setSession("");
+                      setStatus("");
+                      setFrom("");
+                      setTo("");
+                    }}
+                  >
+                    Reset filters
+                  </Button>
                 </div>
               </section>
               <Panel title="Unit-wise Session Completion">

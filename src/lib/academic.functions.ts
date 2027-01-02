@@ -49,9 +49,7 @@ export const listAcademicYears = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => token.parse(d))
   .handler(async ({ data }): Promise<AcademicYear[]> => {
     await resolveAccess(data.token);
-    const result = await (
-      await db()
-    )
+    const result = await (await db())
       .from("academic_years")
       .select("id,name,is_current")
       .eq("is_archived", false)
@@ -164,9 +162,7 @@ export const setEnrollmentStatus = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => token.extend({ id: z.string().uuid(), status }).parse(d))
   .handler(async ({ data }) => {
     await requireAdmin(data.token);
-    const result = await (
-      await db()
-    )
+    const result = await (await db())
       .from("student_enrollments")
       .update({ status: data.status, updated_at: new Date().toISOString() })
       .eq("id", data.id);
@@ -215,8 +211,14 @@ export const listStudentAttendanceHistory = createServerFn({ method: "POST" })
     token
       .extend({
         studentId: z.string().uuid(),
-        from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
-        to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+        from: z
+          .string()
+          .regex(/^\d{4}-\d{2}-\d{2}$/)
+          .optional(),
+        to: z
+          .string()
+          .regex(/^\d{4}-\d{2}-\d{2}$/)
+          .optional(),
         page: z.number().int().min(0).max(200000),
         pageSize: z.number().int().min(1).max(100),
       })

@@ -1,10 +1,7 @@
 import { getAcademicYear } from "@/lib/academic-year";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import {
-  listStudentAttendanceHistory,
-  studentAcademicHistory,
-} from "@/lib/academic.functions";
+import { listStudentAttendanceHistory, studentAcademicHistory } from "@/lib/academic.functions";
 import { getAccessToken } from "@/lib/app-access";
 import { useAuth } from "@/lib/auth";
 import { LineChart, Line, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from "recharts";
@@ -38,10 +35,7 @@ export function StudentHistory({
     enabled: can("exam_report", "view"),
   });
   const attendanceFilters =
-    attendanceMode === "custom" &&
-    attendanceFrom &&
-    attendanceTo &&
-    attendanceFrom <= attendanceTo
+    attendanceMode === "custom" && attendanceFrom && attendanceTo && attendanceFrom <= attendanceTo
       ? { from: attendanceFrom, to: attendanceTo }
       : {};
   const attendanceRangeReady = attendanceMode === "all" || "from" in attendanceFilters;
@@ -353,17 +347,27 @@ export function StudentHistory({
               <table className="w-full min-w-[32rem] text-left text-sm">
                 <thead className="sticky top-0 bg-muted text-muted-foreground">
                   <tr>
-                    <th scope="col" className="px-3 py-2">Date</th>
-                    <th scope="col" className="px-3 py-2">School</th>
-                    <th scope="col" className="px-3 py-2">Academic year</th>
-                    <th scope="col" className="px-3 py-2">Status</th>
+                    <th scope="col" className="px-3 py-2">
+                      Date
+                    </th>
+                    <th scope="col" className="px-3 py-2">
+                      School
+                    </th>
+                    <th scope="col" className="px-3 py-2">
+                      Academic year
+                    </th>
+                    <th scope="col" className="px-3 py-2">
+                      Status
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   {(attendanceRecords.data?.rows ?? []).map((record) => (
                     <tr key={record.id} className="border-t border-border">
                       <td className="px-3 py-2 tabular-nums">{record.date}</td>
-                      <td className="px-3 py-2">{attendanceSchoolNames.get(record.school_id) ?? "—"}</td>
+                      <td className="px-3 py-2">
+                        {attendanceSchoolNames.get(record.school_id) ?? "—"}
+                      </td>
                       <td className="px-3 py-2">{record.academic_year || "—"}</td>
                       <td className="px-3 py-2 capitalize">{record.status}</td>
                     </tr>
@@ -371,13 +375,16 @@ export function StudentHistory({
                 </tbody>
               </table>
               {!attendanceRecords.data?.total && (
-                <p className="p-4 text-sm text-muted-foreground">No attendance records in this range.</p>
+                <p className="p-4 text-sm text-muted-foreground">
+                  No attendance records in this range.
+                </p>
               )}
             </div>
             {attendanceRecords.data?.total ? (
               <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                 <p className="text-muted-foreground">
-                  {attendanceRecords.data.total.toLocaleString()} records · Page {attendancePage + 1} of {Math.ceil(attendanceRecords.data.total / 50)}
+                  {attendanceRecords.data.total.toLocaleString()} records · Page{" "}
+                  {attendancePage + 1} of {Math.ceil(attendanceRecords.data.total / 50)}
                 </p>
                 <div className="flex gap-2">
                   <Button
@@ -391,7 +398,10 @@ export function StudentHistory({
                   <Button
                     variant="outline"
                     size="sm"
-                    disabled={(attendancePage + 1) * 50 >= attendanceRecords.data.total || attendanceRecords.isFetching}
+                    disabled={
+                      (attendancePage + 1) * 50 >= attendanceRecords.data.total ||
+                      attendanceRecords.isFetching
+                    }
                     onClick={() => setAttendancePage((page) => page + 1)}
                   >
                     Next
