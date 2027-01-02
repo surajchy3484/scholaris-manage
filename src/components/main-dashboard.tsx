@@ -40,10 +40,10 @@ const pct = (n: number | null) => (n === null ? "—" : `${n}%`);
 const trainerPct = (completed: number, planned: number) =>
   planned ? `${((completed / planned) * 100).toFixed(2).replace(/\.00$/, "")}%` : "Not Planned";
 const trainerCardAccents = [
-  "border-emerald-200 bg-emerald-50/40 dark:border-emerald-900 dark:bg-emerald-950/20",
-  "border-blue-200 bg-blue-50/40 dark:border-blue-900 dark:bg-blue-950/20",
-  "border-violet-200 bg-violet-50/40 dark:border-violet-900 dark:bg-violet-950/20",
-  "border-amber-200 bg-amber-50/40 dark:border-amber-900 dark:bg-amber-950/20",
+  "border-transparent bg-dashboard-deep-teal text-dashboard-on-strong",
+  "border-transparent bg-dashboard-emerald text-dashboard-on-strong",
+  "border-transparent bg-dashboard-teal text-dashboard-on-strong",
+  "border-transparent bg-dashboard-jade text-dashboard-on-strong",
 ];
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -157,7 +157,7 @@ function AttendanceBars({
             <Bar
               dataKey="expected"
               name="Expected (recorded cohorts)"
-              fill="var(--dashboard-cobalt)"
+              fill="var(--dashboard-deep-teal)"
               radius={[3, 3, 3, 3]}
               onClick={(r) => r.id && onSchool?.(r.id)}
             />
@@ -700,7 +700,7 @@ export function MainDashboard() {
                     >
                       <div className="mb-3 flex items-center justify-between gap-3 border-b border-current/10 pb-3">
                         <button
-                          className="truncate text-left text-base font-semibold text-blue-700 hover:underline dark:text-blue-300"
+                          className="truncate text-left text-base font-semibold text-dashboard-on-strong hover:underline"
                           onClick={() => setTrainer(t.id)}
                         >
                           {t.name}
