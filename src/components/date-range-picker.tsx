@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { CalendarIcon } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { Button } from "@/components/ui/button";
@@ -17,11 +18,12 @@ function DatePicker({
   disabledBefore?: string;
 }) {
   const selected = value ? parseISO(value) : undefined;
+  const [open, setOpen] = useState(false);
 
   return (
     <label className="grid min-w-0 gap-1 text-xs font-medium text-muted-foreground">
       {label}
-      <Popover>
+      <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button
             type="button"
@@ -37,7 +39,11 @@ function DatePicker({
           <Calendar
             mode="single"
             selected={selected}
-            onSelect={(date) => date && onChange(format(date, "yyyy-MM-dd"))}
+            onSelect={(date) => {
+              if (!date) return;
+              onChange(format(date, "yyyy-MM-dd"));
+              setOpen(false);
+            }}
             disabled={disabledBefore ? { before: parseISO(disabledBefore) } : undefined}
             initialFocus
             className={cn("p-3 pointer-events-auto")}

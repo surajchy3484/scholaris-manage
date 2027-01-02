@@ -13,6 +13,7 @@
 
 - User Access: individual accounts (admin / STEM Trainer), per-module and per-action permissions, assigned schools, enable/disable, admin password reset, last-login + sign-in count; enforced server-side via signed session tokens
 - Responsive web layout pass: compact mobile header, wrapping ticket details and student pagination, phone-friendly marksheet layout, and local scrolling for wide reports
+- Main Dashboard offers weekly, all-history, and custom-date attendance summaries; Student History lists all dated attendance records with range filtering and paging
 
 ## Open
 - Runtime visual QA of signed-in data screens across devices (requires a dedicated SchoolRise test login)
