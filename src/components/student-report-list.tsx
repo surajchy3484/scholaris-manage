@@ -322,7 +322,7 @@ export function StudentReportList({
           )
         }
       />
-      <div className="flex items-center justify-between">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
         <Button
           variant="outline"
           disabled={page === 0 || waiting}
@@ -330,7 +330,7 @@ export function StudentReportList({
         >
           Previous
         </Button>
-        <span className="text-sm">
+        <span className="min-w-0 text-center text-sm">
           {total
             ? `${page * 50 + 1}–${Math.min(total, (page + 1) * 50)} of ${total}`
             : "0 students"}

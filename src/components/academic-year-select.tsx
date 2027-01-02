@@ -92,11 +92,13 @@ export function AcademicYearLabel() {
   const year = years.data?.find((y) => y.id === selected) ?? years.data?.find((y) => y.is_current);
   return (
     <div
-      className="ml-auto shrink-0 text-right text-xs leading-tight"
+      className="ml-auto min-w-0 shrink-0 text-right text-[11px] leading-tight sm:text-xs"
       aria-label="Selected academic year"
     >
-      <span className="block text-muted-foreground">Academic Year</span>
-      <span className="block font-semibold">{year?.name ?? selected ?? "—"}</span>
+      <span className="sr-only text-muted-foreground sm:not-sr-only sm:block">Academic Year</span>
+      <span className="block max-w-[4.5rem] truncate font-semibold sm:max-w-none">
+        {year?.name ?? selected ?? "—"}
+      </span>
     </div>
   );
 }

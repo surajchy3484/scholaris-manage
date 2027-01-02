@@ -817,11 +817,13 @@ function TicketDetails({
             className={`rounded-xl border p-3 text-sm ${reply.visibility === "internal" ? "border-warning/40 bg-warning/5" : "bg-card"}`}
             key={reply.id}
           >
-            <div className="flex justify-between gap-3 text-xs text-muted-foreground">
-              <span>
+            <div className="grid min-w-0 gap-1 text-xs text-muted-foreground sm:flex sm:items-center sm:justify-between sm:gap-3">
+              <span className="min-w-0 break-words">
                 {reply.sender_name} {reply.visibility === "internal" ? "· Internal note" : ""}
               </span>
-              <span>{new Date(reply.created_at).toLocaleString()}</span>
+              <span className="break-words sm:shrink-0">
+                {new Date(reply.created_at).toLocaleString()}
+              </span>
             </div>
             <p className="mt-2 whitespace-pre-wrap">{reply.message}</p>
           </div>

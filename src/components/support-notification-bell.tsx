@@ -101,7 +101,7 @@ export function SupportNotificationBell() {
           variant="ghost"
           size="icon"
           aria-label={unread ? `${unread} unread notifications` : "Notifications"}
-          className="relative rounded-full"
+          className="relative shrink-0 rounded-full"
         >
           <Bell className="h-5 w-5" />
           {unread > 0 && (

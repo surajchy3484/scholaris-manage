@@ -714,20 +714,27 @@ function StudentPreview({
   const total = converted.reduce((sum, [, result]) => sum + (result.marks ?? 0), 0);
   const rank = studentRank(student, allStudents);
   return (
-    <Card className="relative overflow-hidden rounded-2xl border-2 border-primary/40 bg-gradient-to-br from-card via-card to-primary/5 p-6 shadow-elegant before:absolute before:inset-2 before:rounded-xl before:border before:border-primary/15">
-      <div className="relative z-10 flex items-start gap-3 rounded-xl border border-primary/20 border-b-4 border-b-dashboard-emerald bg-gradient-to-r from-primary/5 via-card to-dashboard-emerald/10 p-4 pb-4">
+    <Card className="relative overflow-hidden rounded-2xl border-2 border-primary/40 bg-gradient-to-br from-card via-card to-primary/5 p-4 shadow-elegant before:absolute before:inset-2 before:rounded-xl before:border before:border-primary/15 sm:p-6">
+      <div className="relative z-10 grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 rounded-xl border border-primary/20 border-b-4 border-b-dashboard-emerald bg-gradient-to-r from-primary/5 via-card to-dashboard-emerald/10 p-3 sm:flex sm:p-4">
         <img
           src="/reap-logo-circle.png"
           alt="REAP logo"
-          className="h-14 w-14 shrink-0 rounded-full object-cover"
+          className="h-12 w-12 shrink-0 rounded-full object-cover sm:h-14 sm:w-14"
         />
         <div className="min-w-0 flex-1">
-          <h2 className="font-display text-2xl font-bold">STUDENT PERFORMANCE MARKSHEET</h2>
+          <h2 className="break-words font-display text-lg font-bold sm:text-2xl">
+            STUDENT PERFORMANCE MARKSHEET
+          </h2>
           <p className="text-sm text-muted-foreground">
             Academic Year: {getAcademicYear() ?? "2026"} · SchoolRise
           </p>
         </div>
-        <Button type="button" size="sm" onClick={onDownloadPdf} className="shrink-0">
+        <Button
+          type="button"
+          size="sm"
+          onClick={onDownloadPdf}
+          className="col-span-2 w-full sm:w-auto sm:shrink-0"
+        >
           <Printer className="h-4 w-4" /> Download PDF
         </Button>
       </div>
@@ -742,41 +749,50 @@ function StudentPreview({
       <h3 className="relative z-10 mt-7 rounded-lg border border-dashboard-emerald/20 border-l-4 border-l-dashboard-emerald bg-dashboard-emerald/5 px-3 py-2 font-display text-lg font-semibold text-primary">
         ACADEMIC PERFORMANCE
       </h3>
-      <table className="relative z-10 mt-3 w-full overflow-hidden rounded-xl border-2 border-primary/20 border-collapse text-sm">
-        <thead>
-          <tr>
-            <th className="border border-border bg-primary px-3 py-2 text-left text-primary-foreground">
-              Sr. No.
-            </th>
-            <th className="border border-border bg-primary px-3 py-2 text-left text-primary-foreground">
-              Subject / Assessment
-            </th>
-            <th className="border border-border bg-primary px-3 py-2 text-right text-primary-foreground">
-              Total Marks
-            </th>
-            <th className="border border-border bg-primary px-3 py-2 text-right text-primary-foreground">
-              Marks Obtained
-            </th>
-            <th className="border border-border bg-primary px-3 py-2 text-right text-primary-foreground">
-              Percentage
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {converted.map(([name, result, max], index) => (
-            <tr key={name}>
-              <td className="border border-border px-3 py-2">{index + 1}</td>
-              <td className="border border-border px-3 py-2">{name}</td>
-              <td className="border border-border px-3 py-2 text-right">{max}</td>
-              <td className="border border-border px-3 py-2 text-right">{result.marks ?? "—"}</td>
-              <td className="border border-border px-3 py-2 text-right">
-                {result.percentage == null ? "—" : `${result.percentage}%`}
-              </td>
+      <div
+        className="relative z-10 mt-3 overflow-x-auto rounded-xl"
+        role="region"
+        aria-label="Assessment marks"
+        tabIndex={0}
+      >
+        <table className="w-full min-w-[34rem] border-collapse rounded-xl border-2 border-primary/20 text-sm">
+          <thead>
+            <tr>
+              <th className="border border-border bg-primary px-3 py-2 text-left text-primary-foreground">
+                Sr. No.
+              </th>
+              <th className="border border-border bg-primary px-3 py-2 text-left text-primary-foreground">
+                Subject / Assessment
+              </th>
+              <th className="border border-border bg-primary px-3 py-2 text-right text-primary-foreground">
+                Total Marks
+              </th>
+              <th className="border border-border bg-primary px-3 py-2 text-right text-primary-foreground">
+                Marks Obtained
+              </th>
+              <th className="border border-border bg-primary px-3 py-2 text-right text-primary-foreground">
+                Percentage
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-      <div className="relative z-10 mt-5 grid gap-3 rounded-xl border border-dashboard-emerald/20 bg-dashboard-emerald/5 p-3 sm:grid-cols-5">
+          </thead>
+          <tbody>
+            {converted.map(([name, result, max], index) => (
+              <tr key={name}>
+                <td className="border border-border px-3 py-2">{index + 1}</td>
+                <td className="border border-border px-3 py-2">{name}</td>
+                <td className="border border-border px-3 py-2 text-right">{max}</td>
+                <td className="border border-border px-3 py-2 text-right">
+                  {result.marks ?? "—"}
+                </td>
+                <td className="border border-border px-3 py-2 text-right">
+                  {result.percentage == null ? "—" : `${result.percentage}%`}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="relative z-10 mt-5 grid grid-cols-2 gap-3 rounded-xl border border-dashboard-emerald/20 bg-dashboard-emerald/5 p-3 sm:grid-cols-3 lg:grid-cols-5">
         <Metric label="Total Marks" value="50" />
         <Metric label="Obtained" value={total} />
         <Metric label="Percentage" value={`${studentPercentage(student)}%`} />
@@ -793,9 +809,9 @@ function StudentPreview({
 }
 function Info({ label, value }: { label: string; value: string | number | null }) {
   return (
-    <div className="rounded-md border border-border/60 p-3">
+    <div className="min-w-0 rounded-md border border-border/60 p-3">
       <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="font-medium">{value || "—"}</p>
+      <p className="break-words font-medium">{value || "—"}</p>
     </div>
   );
 }

@@ -176,25 +176,29 @@ function Header() {
     .join("");
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border/60 bg-background/80 px-3 backdrop-blur-xl sm:px-4">
-      <SidebarTrigger aria-label="Toggle navigation" />
+    <header className="sticky top-0 z-30 flex h-14 min-w-0 items-center gap-1 border-b border-border/60 bg-background/80 px-2 backdrop-blur-xl sm:gap-2 sm:px-4">
+      <SidebarTrigger aria-label="Toggle navigation" className="shrink-0" />
       {pathname !== "/" && (
         <Button
           variant="outline"
           size="sm"
-          className="gap-1.5"
+          className="shrink-0 gap-1 px-2 sm:gap-1.5 sm:px-3"
           disabled={!canGoBack}
           onClick={() => router.history.back()}
         >
           <ArrowLeft className="h-4 w-4" />
-          Back
+          <span className="sr-only sm:not-sr-only">Back</span>
         </Button>
       )}
-      <Link to="/" className="mr-auto flex items-center gap-2 md:hidden">
-        <div className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-primary to-primary-glow text-primary-foreground">
+      <Link
+        to="/"
+        aria-label="SchoolRise home"
+        className="mr-auto flex min-w-0 shrink-0 items-center gap-2 md:hidden"
+      >
+        <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-primary to-primary-glow text-primary-foreground">
           <GraduationCap className="h-4 w-4" />
         </div>
-        <BrandName className="font-display font-bold" />
+        <BrandName className="hidden font-display font-bold sm:inline" />
       </Link>
       {pathname === "/" && (
         <>
@@ -215,7 +219,7 @@ function Header() {
           <button
             type="button"
             aria-label={`Open profile for ${displayName}`}
-            className="flex items-center gap-2 rounded-full p-1.5 pr-2 transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+            className="flex shrink-0 items-center gap-2 rounded-full p-1.5 pr-2 transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
           >
             <Avatar className="h-8 w-8 border border-primary/20">
               <AvatarFallback className="bg-primary/10 text-xs font-bold text-primary">

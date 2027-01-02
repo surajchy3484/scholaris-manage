@@ -81,7 +81,7 @@ export function ReportTable({
       <div className="flex flex-col gap-3 border-b border-border/60 bg-muted/30 p-4 sm:flex-row sm:items-center sm:justify-between">
         <h3 className="font-display text-lg font-semibold">{title}</h3>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="relative">
+          <div className="relative w-full min-w-0 sm:w-auto">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={q}
@@ -175,8 +175,8 @@ export function ReportTable({
         </Table>
       </div>
 
-      <div className="flex items-center justify-between border-t border-border/60 bg-muted/20 px-4 py-3 text-sm text-muted-foreground">
-        <span>
+      <div className="flex flex-col gap-2 border-t border-border/60 bg-muted/20 px-3 py-3 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-4">
+        <span className="min-w-0">
           {filtered.length === 0
             ? "0 records"
             : `${current * pageSize + 1}–${Math.min(filtered.length, (current + 1) * pageSize)} of ${filtered.length}`}

@@ -14,6 +14,7 @@
 - User Access: individual accounts (admin / STEM Trainer), per-module and per-action permissions, assigned schools, enable/disable, admin password reset, last-login + sign-in count; enforced server-side via signed session tokens
 
 ## Open
+- Device compatibility across all app screens on phone, tablet, and desktop
 - Forced password change on first login
 - Server-side pagination/search/sort for Students, Questions, Clicker, Assessments (50k+ records)
 - Virtualised tables and lazy-loaded photos
