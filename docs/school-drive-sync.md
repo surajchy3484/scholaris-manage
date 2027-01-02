@@ -57,9 +57,11 @@ Use text ISO dates (YYYY-MM-DD), text roll numbers and literal values (no formul
 Save the original `.xlsx` in the folder, retaining its Drive file identity.
 Converting it to a Google Sheet or uploading a separate copy is not supported.
 Click Sync to import supported edits and refresh the export. Optional automatic
-sync runs every two minutes only while this Settings page is open and visible.
-It stops on an error or conflict. There is no deployed scheduler/webhook, and
-changes made while the app is closed require the next sync.
+sync runs immediately when enabled, then about every two minutes while this
+Settings page is open and visible. Returning to the visible page triggers an
+immediate catch-up run. It pauses on an error or conflict and reports why. There
+is no deployed background scheduler/webhook; changes made while the app is closed
+require the next manual or automatic sync.
 
 A per-school lease serializes sync runs. Stored per-row hashes detect edits in
 both places. Conflicts stop before importing; inspect the indicated record IDs,

@@ -4,6 +4,7 @@ import { Card } from "./ui/card";
 import { Button } from "./ui/button";
 import { useAuth } from "@/lib/auth";
 import { getAccessToken } from "@/lib/app-access";
+import { startDriveAutoSync } from "@/lib/drive-auto-sync";
 import {
   getSchoolDriveStatus,
   listDriveSchools,
@@ -19,6 +20,7 @@ function DriveControls() {
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState<string | null>(null);
   const [auto, setAuto] = useState(false);
+  const [autoNotice, setAutoNotice] = useState<{ message: string; error?: boolean } | null>(null);
   const [results, setResults] = useState<Record<string, Result>>({});
   const running = useRef(false);
   const status = useQuery({
@@ -50,42 +52,69 @@ function DriveControls() {
                 fileId: result.fileId,
                 conflicts: result.conflicts,
                 message: result.conflicts.length
-                  ? "Sync paused — review conflicting rows."
+                  ? auto
+                    ? "Automatic sync paused — review conflicting rows, then turn it back on."
+                    : "Sync paused — review conflicting rows."
                   : `Synced ${new Date(result.syncedAt!).toLocaleTimeString()}. ${result.imported} spreadsheet edits applied.`,
               },
             }));
             if (result.conflicts.length) {
+              if (auto)
+                setAutoNotice({
+                  message:
+                    "Automatic sync paused because workbook edits conflict with app data. Review the conflict below, then turn automatic sync back on.",
+                  error: true,
+                });
               setAuto(false);
               break;
             }
             // Refresh student lists, school reports and any currently observed data after imports.
             if (result.imported) await queryClient.invalidateQueries();
           } catch (error) {
+            const message = error instanceof Error ? error.message : "Sync failed";
             setResults((prev) => ({
               ...prev,
               [schoolId]: {
                 ...prev[schoolId],
                 error: true,
-                message: error instanceof Error ? error.message : "Sync failed",
+                message,
               },
             }));
+            if (auto)
+              setAutoNotice({ message: `Automatic sync paused: ${message}`, error: true });
             setAuto(false);
             break;
           }
         }
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Unable to refresh app data";
+        if (auto) setAuto(false);
+        setAutoNotice({
+          message: auto ? `Automatic sync paused: ${message}` : message,
+          error: true,
+        });
       } finally {
         running.current = false;
         setBusy(null);
       }
     },
-    [queryClient],
+    [auto, queryClient],
   );
   useEffect(() => {
     if (!auto || !available || !schools.data?.length) return;
-    const timer = setInterval(() => {
-      if (document.visibilityState === "visible") void sync(schools.data.map((s) => s.id));
-    }, 120000);
-    return () => clearInterval(timer);
+    const schoolIds = schools.data.map((school) => school.id);
+    return startDriveAutoSync(
+      () => void sync(schoolIds),
+      {
+        isVisible: () => document.visibilityState === "visible",
+        onVisibilityChange: (listener) => {
+          document.addEventListener("visibilitychange", listener);
+          return () => document.removeEventListener("visibilitychange", listener);
+        },
+        setInterval: (callback, delay) => window.setInterval(callback, delay),
+        clearInterval: (timer) => window.clearInterval(timer),
+      },
+    );
   }, [auto, available, schools.data, sync]);
   return (
     <Card className="p-5">
@@ -127,11 +156,27 @@ function DriveControls() {
             type="checkbox"
             disabled={!available}
             checked={auto}
-            onChange={(e) => setAuto(e.target.checked)}
+            onChange={(e) => {
+              const enabled = e.target.checked;
+              setAutoNotice(
+                enabled
+                  ? {
+                      message:
+                        "Automatic sync is on. It runs now, then every 2 minutes while this page is open and visible.",
+                    }
+                  : { message: "Automatic sync is off." },
+              );
+              setAuto(enabled);
+            }}
           />
-          Sync every 2 minutes while this page is open
+          Automatic sync (every 2 minutes while this page is open and visible)
         </label>
       </div>
+      {autoNotice && (
+        <p className="mb-3 text-xs text-muted-foreground" role={autoNotice.error ? "alert" : "status"}>
+          {autoNotice.message}
+        </p>
+      )}
       <div className="mb-4 space-y-2 text-sm" aria-live="polite">
         {status.error && <p role="alert">Unable to check sync setup: {status.error.message}</p>}
         {status.data?.checks.map((check) => (
