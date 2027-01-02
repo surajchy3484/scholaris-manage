@@ -65,10 +65,10 @@ function Filter({
   options: { id: string; name: string }[];
 }) {
   return (
-    <label className="grid gap-1 text-xs font-medium text-muted-foreground">
+    <label className="grid gap-2 text-sm font-medium text-foreground">
       {label}
       <select
-        className="min-w-0 rounded-lg border border-border bg-card p-2.5 text-sm text-foreground"
+        className="min-w-0 rounded-xl border border-border bg-background px-3 py-2.5 text-sm text-foreground shadow-xs transition-colors focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
         value={value}
         onChange={(e) => onChange(e.target.value)}
       >
@@ -270,46 +270,59 @@ export function MainDashboard() {
           Refresh
         </Button>
       </div>
-      <div className="dashboard-motion-block grid gap-3 rounded-2xl border border-border bg-card p-3 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
-        <Filter
-          label="Clusters / REAP Centres"
-          value={centre}
-          onChange={(v) => {
-            setCentre(v);
-            setSchool("");
-            setDivision("");
-            setSession("");
-          }}
-          options={centres.map((id) => ({ id, name: id }))}
-        />
-        <Filter
-          label="Schools"
-          value={school}
-          onChange={(v) => {
-            setSchool(v);
-            setDivision("");
-            setSession("");
-          }}
-          options={(d?.schools ?? [])
-            .filter((s) => !centre || s.group_name === centre)
-            .map((s) => ({ id: s.id, name: s.name }))}
-        />
-        <Filter
-          label="Classes"
-          value={klass}
-          onChange={(v) => {
-            setClass(v);
-            setDivision("");
-          }}
-          options={classes.map((id) => ({ id, name: id }))}
-        />
-        <Filter
-          label="Divisions / sections"
-          value={division}
-          onChange={setDivision}
-          options={divisions.map((id) => ({ id, name: id === "__blank__" ? "No division" : id }))}
-        />
-      </div>
+      <section
+        aria-labelledby="dashboard-scope-heading"
+        className="dashboard-motion-block rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5"
+      >
+        <div className="mb-4">
+          <h2 id="dashboard-scope-heading" className="text-base font-semibold">
+            Filter by scope
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Choose a centre, school, class, or division to focus the dashboard.
+          </p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Filter
+            label="Clusters / REAP Centres"
+            value={centre}
+            onChange={(v) => {
+              setCentre(v);
+              setSchool("");
+              setDivision("");
+              setSession("");
+            }}
+            options={centres.map((id) => ({ id, name: id }))}
+          />
+          <Filter
+            label="Schools"
+            value={school}
+            onChange={(v) => {
+              setSchool(v);
+              setDivision("");
+              setSession("");
+            }}
+            options={(d?.schools ?? [])
+              .filter((s) => !centre || s.group_name === centre)
+              .map((s) => ({ id: s.id, name: s.name }))}
+          />
+          <Filter
+            label="Classes"
+            value={klass}
+            onChange={(v) => {
+              setClass(v);
+              setDivision("");
+            }}
+            options={classes.map((id) => ({ id, name: id }))}
+          />
+          <Filter
+            label="Divisions / sections"
+            value={division}
+            onChange={setDivision}
+            options={divisions.map((id) => ({ id, name: id === "__blank__" ? "No division" : id }))}
+          />
+        </div>
+      </section>
       {query.error ? (
         <div
           role="alert"
@@ -342,99 +355,122 @@ export function MainDashboard() {
         </p>
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {[
-              {
-                label: "Clusters",
-                value: d.kpis.clusters,
-                note: `Of ${d.kpis.totalClusters} organizational clusters · selected scope`,
-                icon: Layers3,
-                cardClass: "bg-dashboard-deep-teal text-dashboard-on-strong",
-                mutedClass: "text-dashboard-on-strong-muted",
-                iconClass: "bg-dashboard-on-strong/15 text-dashboard-on-strong",
-              },
-              {
-                label: "Total REAP Centres",
-                value: TOTAL_REAP_CENTRES,
-                note: "Organization-wide · separate from clusters",
-                icon: School,
-                cardClass: "bg-dashboard-emerald text-dashboard-on-strong",
-                mutedClass: "text-dashboard-on-strong-muted",
-                iconClass: "bg-dashboard-on-strong/15 text-dashboard-on-strong",
-              },
-              {
-                label: "Enrolled Students",
-                value: d.kpis.students,
-                note: "Selected academic-year roster",
-                icon: Users,
-                cardClass: "bg-dashboard-teal text-dashboard-on-strong",
-                mutedClass: "text-dashboard-on-strong-muted",
-                iconClass: "bg-dashboard-on-strong/15 text-dashboard-on-strong",
-              },
-              {
-                label: "Sessions Completed",
-                value: d.sessionsAllowed ? d.kpis.completed : "—",
-                note: "School / class / division deliveries",
-                icon: CheckCircle2,
-                cardClass: "bg-dashboard-jade text-dashboard-on-strong",
-                mutedClass: "text-dashboard-on-strong-muted",
-                iconClass: "bg-dashboard-on-strong/15 text-dashboard-on-strong",
-              },
-            ].map(({ label, value, note, icon: Icon, cardClass, mutedClass, iconClass }) => (
-              <div
-                key={label}
-                className={`dashboard-motion-block min-h-40 rounded-2xl border border-transparent p-5 shadow-sm ${cardClass}`}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <p className={`text-sm font-semibold ${mutedClass}`}>{label}</p>
-                  <div className={`grid size-10 shrink-0 place-items-center rounded-xl ${iconClass}`}>
-                    <Icon aria-hidden="true" className="size-5" />
-                  </div>
-                </div>
-                <p className="my-2 text-4xl font-bold">
-                  {typeof value === "number" ? value.toLocaleString() : value}
+          <section aria-labelledby="dashboard-overview-heading" className="space-y-3">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <h2 id="dashboard-overview-heading" className="text-lg font-semibold">
+                  Dashboard overview
+                </h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Key totals for the selected scope
                 </p>
-                <p className={`text-xs ${mutedClass}`}>{note}</p>
               </div>
-            ))}
-          </div>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {[
+                {
+                  label: "Clusters",
+                  value: d.kpis.clusters,
+                  note: `Of ${d.kpis.totalClusters} organizational clusters · selected scope`,
+                  icon: Layers3,
+                  cardClass: "bg-dashboard-deep-teal text-dashboard-on-strong",
+                  mutedClass: "text-dashboard-on-strong-muted",
+                  iconClass: "bg-dashboard-on-strong/15 text-dashboard-on-strong",
+                },
+                {
+                  label: "Total REAP Centres",
+                  value: TOTAL_REAP_CENTRES,
+                  note: "Organization-wide · separate from clusters",
+                  icon: School,
+                  cardClass: "bg-dashboard-emerald text-dashboard-on-strong",
+                  mutedClass: "text-dashboard-on-strong-muted",
+                  iconClass: "bg-dashboard-on-strong/15 text-dashboard-on-strong",
+                },
+                {
+                  label: "Enrolled Students",
+                  value: d.kpis.students,
+                  note: "Selected academic-year roster",
+                  icon: Users,
+                  cardClass: "bg-dashboard-teal text-dashboard-on-strong",
+                  mutedClass: "text-dashboard-on-strong-muted",
+                  iconClass: "bg-dashboard-on-strong/15 text-dashboard-on-strong",
+                },
+                {
+                  label: "Sessions Completed",
+                  value: d.sessionsAllowed ? d.kpis.completed : "—",
+                  note: "School / class / division deliveries",
+                  icon: CheckCircle2,
+                  cardClass: "bg-dashboard-jade text-dashboard-on-strong",
+                  mutedClass: "text-dashboard-on-strong-muted",
+                  iconClass: "bg-dashboard-on-strong/15 text-dashboard-on-strong",
+                },
+              ].map(({ label, value, note, icon: Icon, cardClass, mutedClass, iconClass }) => (
+                <div
+                  key={label}
+                  className={`dashboard-motion-block min-h-40 rounded-2xl border border-transparent p-5 shadow-sm ${cardClass}`}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <p className={`text-sm font-semibold ${mutedClass}`}>{label}</p>
+                    <div className={`grid size-10 shrink-0 place-items-center rounded-xl ${iconClass}`}>
+                      <Icon aria-hidden="true" className="size-5" />
+                    </div>
+                  </div>
+                  <p className="my-2 text-4xl font-bold">
+                    {typeof value === "number" ? value.toLocaleString() : value}
+                  </p>
+                  <p className={`text-xs ${mutedClass}`}>{note}</p>
+                </div>
+              ))}
+            </div>
+          </section>
           {d.attendanceAllowed ? (
             <>
-              <div className="flex flex-wrap items-center gap-3">
-                <h2 className="mr-auto text-xl font-semibold">Weekly Attendance</h2>
-                <Button
-                  variant="outline"
-                  aria-label="Previous week"
-                  onClick={() => setChosenWeek(addDays(week, -7))}
+              <div className="dashboard-motion-block flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-5">
+                <div>
+                  <h2 className="text-xl font-semibold">Weekly Attendance</h2>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Review attendance totals for a selected week.
+                  </p>
+                </div>
+                <div
+                  className="flex flex-wrap items-center gap-2"
+                  role="group"
+                  aria-label="Weekly attendance controls"
                 >
-                  <ChevronLeft size={16} />
-                </Button>
-                <label className="text-xs">
-                  Week containing{" "}
-                  <input
-                    aria-label="Week containing"
-                    type="date"
-                    value={week}
-                    onChange={(e) => e.target.value && setChosenWeek(weekStart(e.target.value))}
-                    className="rounded-lg border bg-card p-2"
-                  />
-                </label>
-                <Button
-                  variant="outline"
-                  aria-label="Next week"
-                  onClick={() => setChosenWeek(addDays(week, 7))}
-                >
-                  <ChevronRight size={16} />
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setToday(indiaToday());
-                    setChosenWeek("");
-                  }}
-                >
-                  Current week
-                </Button>
+                  <Button
+                    variant="outline"
+                    aria-label="Previous week"
+                    onClick={() => setChosenWeek(addDays(week, -7))}
+                  >
+                    <ChevronLeft size={16} />
+                  </Button>
+                  <label className="grid gap-1 text-xs font-medium text-muted-foreground">
+                    Week containing
+                    <input
+                      aria-label="Week containing"
+                      type="date"
+                      value={week}
+                      onChange={(e) => e.target.value && setChosenWeek(weekStart(e.target.value))}
+                      className="rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground"
+                    />
+                  </label>
+                  <Button
+                    variant="outline"
+                    aria-label="Next week"
+                    onClick={() => setChosenWeek(addDays(week, 7))}
+                  >
+                    <ChevronRight size={16} />
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setToday(indiaToday());
+                      setChosenWeek("");
+                    }}
+                  >
+                    Current week
+                  </Button>
+                </div>
               </div>
               <div className="grid gap-5 xl:grid-cols-2">
                 <Panel title="Weekly School Attendance">
@@ -445,11 +481,14 @@ export function MainDashboard() {
                     </strong>
                   </p>
                   <AttendanceBars rows={daily} />
-                  <div className="grid gap-1 text-xs">
+                  <div className="grid gap-2 text-sm">
                     {daily.map((r) => (
-                      <div key={r.id} className="flex justify-between border-b border-border py-1">
-                        <span>{r.name}</span>
-                        <span>
+                      <div
+                        key={r.id}
+                        className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border/70 py-2"
+                      >
+                        <span className="text-muted-foreground">{r.name}</span>
+                        <span className="text-right font-medium tabular-nums">
                           {r.hasRecords
                             ? `${r.present} / ${r.expected} · ${pct(r.percentage)} · ${r.expected - r.recorded} unmarked`
                             : "Attendance Not Recorded"}
@@ -478,7 +517,7 @@ export function MainDashboard() {
                           setSchool(s.id);
                           setDivision("");
                         }}
-                        className="flex w-full justify-between gap-3 border-b border-border py-2 text-left text-xs hover:text-blue-600 dark:hover:text-blue-300"
+                        className="flex w-full justify-between gap-3 border-b border-border/70 py-3 text-left text-sm hover:text-primary"
                       >
                         <span>{s.name}</span>
                         <span>

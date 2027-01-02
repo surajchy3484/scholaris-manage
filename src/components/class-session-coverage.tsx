@@ -20,6 +20,8 @@ const categories = [
   "Not Applicable",
 ];
 const selectStyle = "rounded-md border bg-background px-3 py-2 text-sm";
+const dashboardSelectStyle =
+  "rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground";
 const dateText = (date: string | null) =>
   date ? new Date(date).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) : "—";
 export function ClassSessionCoverage({
@@ -125,6 +127,15 @@ export function ClassSessionCoverage({
             : coverageCategory(r, d?.thresholds) === category)),
   );
   const selected = d?.metrics.find((r) => r.id === session);
+  const sectionStyle =
+    context === "dashboard"
+      ? "space-y-5 rounded-2xl border border-border bg-card p-5 text-foreground shadow-sm sm:p-6 dashboard-motion-block"
+      : "space-y-4 rounded-xl border bg-card p-4 text-foreground sm:p-6";
+  const filterPanelStyle =
+    context === "dashboard"
+      ? "flex flex-wrap items-end gap-4 rounded-xl border border-border bg-muted/30 p-4"
+      : "flex flex-wrap items-end gap-3";
+  const selectClass = context === "dashboard" ? dashboardSelectStyle : selectStyle;
   const changeClass = (value: string) => {
     setKlass(value as typeof klass);
     setSession(undefined);
@@ -132,12 +143,16 @@ export function ClassSessionCoverage({
   };
   return (
     <section
-      className={`space-y-4 rounded-xl border bg-card p-4 text-foreground sm:p-6 ${context === "dashboard" ? "dashboard-motion-block" : ""}`}
+      className={sectionStyle}
       aria-label="Class-wise Session Completion"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-xl font-semibold">
+          <h2
+            className={
+              context === "dashboard" ? "text-xl font-bold tracking-tight" : "text-xl font-semibold"
+            }
+          >
             {context === "assessments"
               ? "Topic coverage for ICA / MCA / FCA"
               : "Session-wise Completion"}
@@ -158,11 +173,17 @@ export function ClassSessionCoverage({
           {query.isFetching ? "Updating…" : "Refresh"}
         </Button>
       </div>
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-1 font-semibold text-green-800 dark:text-green-300">
+      <div className={filterPanelStyle}>
+        <label
+          className={
+            context === "dashboard"
+              ? "flex flex-col gap-1.5 text-sm font-medium text-foreground"
+              : "flex flex-col gap-1 text-sm"
+          }
+        >
           Class
           <select
-            className={selectStyle + " border-green-600"}
+            className={selectClass}
             value={klass}
             onChange={(e) => changeClass(e.target.value)}
           >
@@ -174,10 +195,16 @@ export function ClassSessionCoverage({
             ))}
           </select>
         </label>
-        <label className="flex flex-col gap-1 text-sm">
+        <label
+          className={
+            context === "dashboard"
+              ? "flex flex-col gap-1.5 text-sm font-medium text-foreground"
+              : "flex flex-col gap-1 text-sm"
+          }
+        >
           Centre
           <select
-            className={selectStyle}
+            className={selectClass}
             value={centre}
             onChange={(e) => {
               setCentre(e.target.value);
@@ -190,10 +217,16 @@ export function ClassSessionCoverage({
             ))}
           </select>
         </label>
-        <label className="flex flex-col gap-1 text-sm">
+        <label
+          className={
+            context === "dashboard"
+              ? "flex flex-col gap-1.5 text-sm font-medium text-foreground"
+              : "flex flex-col gap-1 text-sm"
+          }
+        >
           Trainer
           <select
-            className={selectStyle}
+            className={selectClass}
             value={trainer}
             onChange={(e) => {
               setTrainer(e.target.value);
@@ -208,10 +241,16 @@ export function ClassSessionCoverage({
             ))}
           </select>
         </label>
-        <label className="flex flex-col gap-1 text-sm">
+        <label
+          className={
+            context === "dashboard"
+              ? "flex flex-col gap-1.5 text-sm font-medium text-foreground"
+              : "flex flex-col gap-1 text-sm"
+          }
+        >
           Topic coverage
           <select
-            className={selectStyle}
+            className={selectClass}
             value={category}
             onChange={(e) => {
               setCategory(e.target.value);
@@ -239,7 +278,11 @@ export function ClassSessionCoverage({
       </div>
       {settingsOpen && (
         <form
-          className="flex flex-wrap items-end gap-3 rounded-lg bg-background p-3"
+          className={
+            context === "dashboard"
+              ? "flex flex-wrap items-end gap-3 rounded-xl border border-border bg-background p-4"
+              : "flex flex-wrap items-end gap-3 rounded-lg bg-background p-3"
+          }
           onSubmit={(e) => {
             e.preventDefault();
             save.mutate();
@@ -248,7 +291,7 @@ export function ClassSessionCoverage({
           <label className="text-sm">
             Almost All Schools ≥ %
             <input
-              className={selectStyle + " block w-24"}
+              className={selectClass + " block w-24"}
               type="number"
               min="1"
               max="99"
@@ -261,7 +304,7 @@ export function ClassSessionCoverage({
           <label className="text-sm">
             Partially Covered ≥ %
             <input
-              className={selectStyle + " block w-24"}
+              className={selectClass + " block w-24"}
               type="number"
               min="1"
               max="99"
@@ -276,17 +319,58 @@ export function ClassSessionCoverage({
           </Button>
         </form>
       )}
-      <p className="text-xs text-muted-foreground">
-        Green: schools completed · Blue: not completed · Grey: not recorded · White: not applicable.
-        Each school counts once. NA divisions are excluded from applicable totals. All applicable
-        roster divisions must be Complete for a school to count as completed. Cancelled assignments
-        are excluded. Dashboard class, centre, school and trainer selections apply here too. The
-        school filter inside the details panel only filters that panel.
-      </p>
-      <p className="rounded-lg bg-blue-50 dark:bg-blue-950/40 p-3 text-sm text-blue-900 dark:text-blue-200">
-        High coverage can guide ICA, MCA or FCA topic selection. It measures topic delivery, not
-        student mastery. No assessment is created automatically.
-      </p>
+      {context === "dashboard" ? (
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl border border-border bg-background p-4 text-sm">
+            <span className="font-semibold">Status guide</span>
+            <span className="inline-flex items-center gap-2">
+              <span className="size-2.5 rounded-full bg-dashboard-emerald" aria-hidden="true" />
+              Completed
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <span className="size-2.5 rounded-full bg-dashboard-deep-teal" aria-hidden="true" />
+              Not completed
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <span className="size-2.5 rounded-full bg-muted-foreground/50" aria-hidden="true" />
+              Not recorded
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <span
+                className="size-2.5 rounded-full border border-border bg-card"
+                aria-hidden="true"
+              />
+              NA — excluded from totals
+            </span>
+          </div>
+          <p className="rounded-xl border border-border bg-muted/30 p-4 text-sm leading-6 text-muted-foreground">
+            Each school counts once. NA divisions are excluded from applicable totals. All applicable
+            roster divisions must be Complete for a school to count as completed. Cancelled assignments
+            are excluded. Dashboard class, centre, school and trainer selections apply here too. The
+            school filter inside the details panel only filters that panel.
+          </p>
+          <p className="rounded-xl border border-dashboard-deep-teal/20 bg-dashboard-deep-teal/5 p-4 text-sm leading-6 text-foreground">
+            <strong className="font-semibold">Assessment planning:</strong> High coverage can guide
+            ICA, MCA or FCA topic selection. It measures topic delivery, not student mastery. No
+            assessment is created automatically.
+          </p>
+        </div>
+      ) : (
+        <>
+          <p className="text-xs text-muted-foreground">
+            Green: schools completed · Blue: not completed · Grey: not recorded · White: not
+            applicable. Each school counts once. NA divisions are excluded from applicable totals.
+            All applicable roster divisions must be Complete for a school to count as completed.
+            Cancelled assignments are excluded. Dashboard class, centre, school and trainer
+            selections apply here too. The school filter inside the details panel only filters that
+            panel.
+          </p>
+          <p className="rounded-lg bg-blue-50 p-3 text-sm text-blue-900 dark:bg-blue-950/40 dark:text-blue-200">
+            High coverage can guide ICA, MCA or FCA topic selection. It measures topic delivery, not
+            student mastery. No assessment is created automatically.
+          </p>
+        </>
+      )}
       {query.error && (
         <p role="alert" className="text-red-700 dark:text-red-300">
           {query.error.message}
@@ -299,9 +383,19 @@ export function ClassSessionCoverage({
           {units.map((unit) => (
             <article
               key={unit}
-              className={`min-w-0 rounded-xl border p-4 ${context === "dashboard" ? "dashboard-motion-block" : ""}`}
+              className={
+                context === "dashboard"
+                  ? "min-w-0 rounded-2xl border border-border bg-background p-5 shadow-sm dashboard-motion-block"
+                  : "min-w-0 rounded-xl border p-4"
+              }
             >
-              <h3 className="mb-4 font-semibold">
+              <h3
+                className={
+                  context === "dashboard"
+                    ? "mb-4 text-sm font-semibold uppercase tracking-wide text-muted-foreground"
+                    : "mb-4 font-semibold"
+                }
+              >
                 {unit.replace("-", " ")} — Class-wise Session Completion
               </h3>
               <div className="max-h-[560px] space-y-4 overflow-y-auto pr-1">
@@ -316,10 +410,14 @@ export function ClassSessionCoverage({
                         key={r.id}
                         type="button"
                         className={
-                          "block w-full rounded-lg border p-3 text-left hover:border-blue-500 focus-visible:outline-blue-600 " +
+                            (context === "dashboard"
+                              ? "block w-full rounded-xl border border-border bg-background p-4 text-left hover:border-primary focus-visible:outline-primary "
+                              : "block w-full rounded-lg border p-3 text-left hover:border-blue-500 focus-visible:outline-blue-600 ") +
                           (context === "dashboard" ? "dashboard-motion-block " : "") +
                           (high
-                            ? "border-green-300 bg-green-50 dark:border-green-800 dark:bg-green-950/40"
+                            ? context === "dashboard"
+                              ? "border-dashboard-emerald/40 bg-dashboard-emerald/5"
+                              : "border-green-300 bg-green-50 dark:border-green-800 dark:bg-green-950/40"
                             : "")
                         }
                         onClick={() => {
@@ -344,13 +442,18 @@ export function ClassSessionCoverage({
                           role="img"
                           aria-label={`${r.completed} completed, ${r.pending} not completed, ${r.not_recorded} not recorded`}
                         >
-                          <span className="bg-green-600" style={{ width: `${percent ?? 0}%` }} />
                           <span
-                            className="bg-blue-400"
+                            className={context === "dashboard" ? "bg-dashboard-emerald" : "bg-green-600"}
+                            style={{ width: `${percent ?? 0}%` }}
+                          />
+                          <span
+                            className={context === "dashboard" ? "bg-dashboard-deep-teal" : "bg-blue-400"}
                             style={{ width: `${r.eligible ? (r.pending / r.eligible) * 100 : 0}%` }}
                           />
                           <span
-                            className="bg-slate-300 dark:bg-slate-500"
+                            className={
+                              context === "dashboard" ? "bg-muted-foreground/40" : "bg-slate-300 dark:bg-slate-500"
+                            }
                             style={{
                               width: `${r.eligible ? (r.not_recorded / r.eligible) * 100 : 0}%`,
                             }}
@@ -365,7 +468,13 @@ export function ClassSessionCoverage({
                           Not completed: {r.pending} · Not recorded: {r.not_recorded} · NA:{" "}
                           {r.not_applicable}
                         </span>
-                        <span className="mt-1 block break-all text-[10px] text-muted-foreground">
+                        <span
+                          className={
+                            context === "dashboard"
+                              ? "mt-1 block break-all text-xs text-muted-foreground"
+                              : "mt-1 block break-all text-[10px] text-muted-foreground"
+                          }
+                        >
                           Session ID: {r.id}
                         </span>
                       </button>
