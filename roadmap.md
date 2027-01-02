@@ -2,6 +2,7 @@
 
 ## Done
 - SchoolRise branding (accent S/R), PWA name, titles
+- App-wide REAP palette: forest-green/charcoal default, optional theme colors retained, and reports and PWA icons aligned
 - Admin-defined divisions / batches per school + class (free text, exact names)
 - Session Status: School → Unit → Class → Division, status per division
 - Session Status uses each school's configured division names
