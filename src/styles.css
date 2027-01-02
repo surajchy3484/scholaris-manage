@@ -48,6 +48,12 @@
     0 20px 50px -20px color-mix(in oklab, var(--primary) 45%, transparent),
     0 8px 20px -12px color-mix(in oklab, var(--primary-glow) 35%, transparent);
   --shadow-soft: 0 4px 20px -6px color-mix(in oklab, var(--foreground) 14%, transparent);
+  --color-dashboard-deep-teal: var(--dashboard-deep-teal);
+  --color-dashboard-emerald: var(--dashboard-emerald);
+  --color-dashboard-teal: var(--dashboard-teal);
+  --color-dashboard-jade: var(--dashboard-jade);
+  --color-dashboard-on-strong: var(--dashboard-on-strong);
+  --color-dashboard-on-strong-muted: var(--dashboard-on-strong-muted);
   --gradient-primary: linear-gradient(135deg, var(--primary), var(--primary-glow));
   --gradient-warm: linear-gradient(
     135deg,
@@ -110,6 +116,14 @@
   --input: oklch(0.92 0.02 265);
   --ring: oklch(0.55 0.22 var(--theme-hue));
 
+  /* Solid dashboard metric colors with accessible foregrounds. */
+  --dashboard-deep-teal: oklch(0.42 0.11 198);
+  --dashboard-emerald: oklch(0.43 0.16 160);
+  --dashboard-teal: oklch(0.43 0.13 182);
+  --dashboard-jade: oklch(0.46 0.14 170);
+  --dashboard-on-strong: oklch(0.99 0.005 265);
+  --dashboard-on-strong-muted: oklch(0.93 0.025 265);
+
   --sidebar: oklch(0.98 0.015 265);
   --sidebar-foreground: oklch(0.22 0.04 265);
   --sidebar-primary: oklch(0.55 0.22 var(--theme-hue));
@@ -159,6 +173,13 @@
   --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.72 0.2 var(--theme-hue));
+
+  --dashboard-deep-teal: oklch(0.42 0.11 198);
+  --dashboard-emerald: oklch(0.43 0.16 160);
+  --dashboard-teal: oklch(0.43 0.13 182);
+  --dashboard-jade: oklch(0.46 0.14 170);
+  --dashboard-on-strong: oklch(0.99 0.005 265);
+  --dashboard-on-strong-muted: oklch(0.92 0.03 265);
 
   --sidebar: oklch(0.25 0.04 265);
   --sidebar-foreground: oklch(0.96 0.012 265);
@@ -263,7 +284,9 @@ a[href*="lovable.dev/projects"] {
   .dashboard-motion-block:focus-within {
     z-index: 2;
     transform: translateY(-5px) scale(1.012);
-    box-shadow: var(--shadow-elegant);
+    box-shadow:
+      0 20px 50px -20px color-mix(in oklab, var(--dashboard-emerald) 45%, transparent),
+      0 8px 20px -12px color-mix(in oklab, var(--dashboard-deep-teal) 35%, transparent);
   }
 
 }

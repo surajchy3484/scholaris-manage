@@ -12,7 +12,15 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
+import {
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Layers3,
+  RefreshCw,
+  School,
+  Users,
+} from "lucide-react";
 import { getMainDashboard, type AttendanceMetric } from "@/lib/dashboard.functions";
 import { getAccessToken } from "@/lib/app-access";
 import { getAcademicYear } from "@/lib/academic-year";
@@ -39,7 +47,7 @@ const trainerCardAccents = [
 ];
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="dashboard-motion-block min-w-0 rounded-2xl border border-sky-200/80 bg-gradient-to-br from-card via-card to-sky-50/80 p-5 shadow-sm dark:border-indigo-900/70 dark:to-indigo-950/40">
+    <section className="dashboard-motion-block min-w-0 rounded-2xl border border-border bg-card p-5 shadow-sm">
       <h2 className="mb-4 text-lg font-semibold text-foreground">{title}</h2>
       {children}
     </section>
@@ -60,7 +68,7 @@ function Filter({
     <label className="grid gap-1 text-xs font-medium text-muted-foreground">
       {label}
       <select
-        className="min-w-0 rounded-lg border border-sky-200 bg-white/80 p-2.5 text-sm text-foreground dark:border-indigo-800 dark:bg-slate-900/70"
+        className="min-w-0 rounded-lg border border-border bg-card p-2.5 text-sm text-foreground"
         value={value}
         onChange={(e) => onChange(e.target.value)}
       >
@@ -142,14 +150,14 @@ function AttendanceBars({
             <Bar
               dataKey="present"
               name="Students present"
-              fill="#16a34a"
+              fill="var(--dashboard-emerald)"
               radius={[3, 3, 3, 3]}
               onClick={(r) => r.id && onSchool?.(r.id)}
             />
             <Bar
               dataKey="expected"
               name="Expected (recorded cohorts)"
-              fill="#3b82f6"
+              fill="var(--dashboard-cobalt)"
               radius={[3, 3, 3, 3]}
               onClick={(r) => r.id && onSchool?.(r.id)}
             />
@@ -243,11 +251,11 @@ export function MainDashboard() {
   return (
     <div
       aria-busy={query.isFetching}
-      className="space-y-6 rounded-2xl bg-gradient-to-br from-sky-100 via-indigo-50 to-emerald-100 p-4 text-foreground sm:p-6 dark:from-slate-950 dark:via-indigo-950/50 dark:to-emerald-950/50"
+      className="space-y-6 rounded-2xl bg-background p-4 text-foreground sm:p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-green-700 dark:text-green-400">
+          <p className="text-xs font-semibold uppercase tracking-widest text-dashboard-emerald">
             Reach Education Action Program
           </p>
           <h1 className="mt-1 text-3xl font-bold">Main Dashboard</h1>
@@ -262,7 +270,7 @@ export function MainDashboard() {
           Refresh
         </Button>
       </div>
-      <div className="dashboard-motion-block grid gap-3 rounded-2xl border border-sky-200/80 bg-white/50 p-3 shadow-sm backdrop-blur dark:border-indigo-900/70 dark:bg-slate-900/30 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="dashboard-motion-block grid gap-3 rounded-2xl border border-border bg-card p-3 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
         <Filter
           label="Clusters / REAP Centres"
           value={centre}
@@ -340,40 +348,53 @@ export function MainDashboard() {
                 label: "Clusters",
                 value: d.kpis.clusters,
                 note: `Of ${d.kpis.totalClusters} organizational clusters · selected scope`,
-                cardClass:
-                  "border-indigo-300 bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/60",
-                valueClass: "text-indigo-700 dark:text-indigo-300",
+                icon: Layers3,
+                cardClass: "bg-dashboard-deep-teal text-dashboard-on-strong",
+                mutedClass: "text-dashboard-on-strong-muted",
+                iconClass: "bg-dashboard-on-strong/15 text-dashboard-on-strong",
               },
               {
                 label: "Total REAP Centres",
                 value: TOTAL_REAP_CENTRES,
                 note: "Organization-wide · separate from clusters",
-                cardClass: "border-blue-300 bg-blue-100 dark:border-blue-800 dark:bg-blue-950/60",
-                valueClass: "text-blue-700 dark:text-blue-300",
+                icon: School,
+                cardClass: "bg-dashboard-emerald text-dashboard-on-strong",
+                mutedClass: "text-dashboard-on-strong-muted",
+                iconClass: "bg-dashboard-on-strong/15 text-dashboard-on-strong",
               },
               {
                 label: "Enrolled Students",
                 value: d.kpis.students,
                 note: "Selected academic-year roster",
-                cardClass:
-                  "border-amber-300 bg-amber-100 dark:border-amber-800 dark:bg-amber-950/60",
-                valueClass: "text-amber-700 dark:text-amber-300",
+                icon: Users,
+                cardClass: "bg-dashboard-teal text-dashboard-on-strong",
+                mutedClass: "text-dashboard-on-strong-muted",
+                iconClass: "bg-dashboard-on-strong/15 text-dashboard-on-strong",
               },
               {
                 label: "Sessions Completed",
                 value: d.sessionsAllowed ? d.kpis.completed : "—",
                 note: "School / class / division deliveries",
-                cardClass:
-                  "border-emerald-300 bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/60",
-                valueClass: "text-emerald-700 dark:text-emerald-300",
+                icon: CheckCircle2,
+                cardClass: "bg-dashboard-jade text-dashboard-on-strong",
+                mutedClass: "text-dashboard-on-strong-muted",
+                iconClass: "bg-dashboard-on-strong/15 text-dashboard-on-strong",
               },
-            ].map(({ label, value, note, cardClass, valueClass }) => (
-              <div key={label} className={`dashboard-motion-block rounded-2xl border p-5 ${cardClass}`}>
-                <p className="text-sm text-muted-foreground">{label}</p>
-                <p className={`my-2 text-4xl font-bold ${valueClass}`}>
+            ].map(({ label, value, note, icon: Icon, cardClass, mutedClass, iconClass }) => (
+              <div
+                key={label}
+                className={`dashboard-motion-block min-h-40 rounded-2xl border border-transparent p-5 shadow-sm ${cardClass}`}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <p className={`text-sm font-semibold ${mutedClass}`}>{label}</p>
+                  <div className={`grid size-10 shrink-0 place-items-center rounded-xl ${iconClass}`}>
+                    <Icon aria-hidden="true" className="size-5" />
+                  </div>
+                </div>
+                <p className="my-2 text-4xl font-bold">
                   {typeof value === "number" ? value.toLocaleString() : value}
                 </p>
-                <p className="text-xs text-muted-foreground">{note}</p>
+                <p className={`text-xs ${mutedClass}`}>{note}</p>
               </div>
             ))}
           </div>
@@ -419,7 +440,7 @@ export function MainDashboard() {
                 <Panel title="Weekly School Attendance">
                   <p className="mb-3 text-sm text-muted-foreground">
                     Weekly weighted attendance:{" "}
-                    <strong className="text-green-700 dark:text-green-400">
+                      <strong className="text-dashboard-emerald">
                       {pct(weekly.percentage)}
                     </strong>
                   </p>

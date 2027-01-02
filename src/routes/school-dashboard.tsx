@@ -147,42 +147,42 @@ function Dashboard() {
         transition={{ duration: 0.4 }}
         className="mb-8 grid gap-4 [&>*]:min-w-0 sm:grid-cols-2 lg:grid-cols-3"
       >
-        <Card className="dashboard-motion-block relative overflow-hidden border-none bg-gradient-to-br from-primary to-primary-glow p-5 text-primary-foreground shadow-elegant sm:p-6">
-          <div className="absolute -right-8 -top-8 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
+        <Card className="dashboard-motion-block relative overflow-hidden border-none bg-dashboard-deep-teal p-5 text-dashboard-on-strong shadow-elegant sm:p-6">
+          <div className="absolute -right-8 -top-8 h-40 w-40 rounded-full bg-dashboard-on-strong/10 blur-2xl" />
           <div className="relative">
-            <div className="flex items-center gap-2 text-primary-foreground/80">
+            <div className="flex items-center gap-2 text-dashboard-on-strong-muted">
               <SchoolIcon className="h-4 w-4" />
               <span className="text-xs font-medium uppercase tracking-wider">Total Schools</span>
             </div>
             <div className="mt-3 font-display text-5xl font-bold sm:text-6xl">{data.length}</div>
-            <p className="mt-1 text-sm text-primary-foreground/80">Active campuses</p>
+            <p className="mt-1 text-sm text-dashboard-on-strong-muted">Active campuses</p>
           </div>
         </Card>
 
-        <Card className="dashboard-motion-block relative overflow-hidden border-none bg-gradient-to-br from-[oklch(0.62_0.24_305)] to-[oklch(0.58_0.22_265)] p-5 text-primary-foreground shadow-elegant sm:p-6">
-          <div className="absolute -right-8 -top-8 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
+        <Card className="dashboard-motion-block relative overflow-hidden border-none bg-dashboard-emerald p-5 text-dashboard-on-strong shadow-elegant sm:p-6">
+          <div className="absolute -right-8 -top-8 h-40 w-40 rounded-full bg-dashboard-on-strong/10 blur-2xl" />
           <div className="relative">
-            <div className="flex items-center gap-2 text-primary-foreground/80">
+            <div className="flex items-center gap-2 text-dashboard-on-strong-muted">
               <Users className="h-4 w-4" />
               <span className="text-xs font-medium uppercase tracking-wider">Total Students</span>
             </div>
             <div className="mt-3 font-display text-5xl font-bold sm:text-6xl">
               {totalStudents.toLocaleString()}
             </div>
-            <p className="mt-1 text-sm text-primary-foreground/80">Across all campuses</p>
+            <p className="mt-1 text-sm text-dashboard-on-strong-muted">Across all campuses</p>
           </div>
         </Card>
 
         {canAddSchool && (
-          <Card className="dashboard-motion-block flex flex-col justify-between gap-4 border-warm/40 bg-warm/40 p-5 shadow-soft sm:p-6">
+          <Card className="dashboard-motion-block flex flex-col justify-between gap-4 border border-transparent bg-dashboard-jade p-5 text-dashboard-on-strong shadow-soft sm:p-6">
             <div>
-              <p className="text-xs font-medium uppercase tracking-wider text-warm-foreground/70">
+              <p className="text-xs font-medium uppercase tracking-wider text-dashboard-on-strong-muted">
                 Ready to grow?
               </p>
-              <h2 className="mt-1 font-display text-2xl font-bold text-warm-foreground">
+              <h2 className="mt-1 font-display text-2xl font-bold text-dashboard-on-strong">
                 Add a new school
               </h2>
-              <p className="mt-1 text-sm text-warm-foreground/80">
+              <p className="mt-1 text-sm text-dashboard-on-strong-muted">
                 Unlimited campuses. Each with its own students &amp; attendance.
               </p>
             </div>
