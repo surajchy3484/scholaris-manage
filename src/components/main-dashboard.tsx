@@ -586,7 +586,19 @@ export function MainDashboard() {
           )}
           {d.sessionsAllowed ? (
             <>
-              <div className="dashboard-motion-block grid gap-3 rounded-2xl border border-emerald-200/80 bg-white/50 p-3 shadow-sm backdrop-blur dark:border-emerald-900/70 dark:bg-slate-900/30 sm:grid-cols-2 lg:grid-cols-4">
+              <section
+                aria-labelledby="session-filters-heading"
+                className="dashboard-motion-block rounded-2xl border border-dashboard-emerald/25 bg-dashboard-emerald/5 p-4 shadow-sm dark:border-dashboard-emerald/30 dark:bg-dashboard-deep-teal/15"
+              >
+                <div className="mb-4">
+                  <h2 id="session-filters-heading" className="text-base font-semibold text-foreground">
+                    Filter session delivery
+                  </h2>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Focus the view by school, class, division, trainer, unit, session, status, or update date.
+                  </p>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <Filter
                   label="Trainers"
                   value={trainer}
@@ -620,7 +632,7 @@ export function MainDashboard() {
                   onChange={setStatus}
                   options={statuses.map((id) => ({ id, name: id }))}
                 />
-                <label className="grid gap-1 text-xs">
+                <label className="grid gap-2 text-sm font-medium text-foreground">
                   Completion updated from
                   <input
                     type="date"
@@ -629,17 +641,17 @@ export function MainDashboard() {
                       setFrom(e.target.value);
                       if (to && e.target.value > to) setTo("");
                     }}
-                    className="rounded-lg border bg-card p-2"
+                    className="rounded-xl border border-border bg-background px-3 py-2.5 text-sm text-foreground shadow-xs transition-colors focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
                   />
                 </label>
-                <label className="grid gap-1 text-xs">
+                <label className="grid gap-2 text-sm font-medium text-foreground">
                   Completion updated to
                   <input
                     type="date"
                     value={to}
                     min={from}
                     onChange={(e) => setTo(e.target.value)}
-                    className="rounded-lg border bg-card p-2"
+                    className="rounded-xl border border-border bg-background px-3 py-2.5 text-sm text-foreground shadow-xs transition-colors focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
                   />
                 </label>
                 <Button
@@ -659,7 +671,8 @@ export function MainDashboard() {
                 >
                   Reset filters
                 </Button>
-              </div>
+                </div>
+              </section>
               <Panel title="Unit-wise Session Completion">
                 <div className="overflow-x-auto rounded-xl border border-border">
                   <table className="w-full min-w-[42rem] text-left text-sm">
@@ -812,7 +825,7 @@ export function MainDashboard() {
                   </p>
                 )}
               </Panel>
-              <details className="dashboard-motion-block rounded-xl border border-blue-100 dark:border-blue-900 bg-blue-50 dark:bg-blue-950/40 p-4 text-xs text-muted-foreground">
+              <details className="dashboard-motion-block rounded-xl border border-dashboard-emerald/30 bg-dashboard-emerald/5 p-4 text-xs text-muted-foreground dark:border-dashboard-emerald/30 dark:bg-dashboard-deep-teal/20">
                 <summary className="cursor-pointer font-semibold">
                   Calculation rules and data coverage
                 </summary>
