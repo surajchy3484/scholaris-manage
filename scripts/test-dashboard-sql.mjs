@@ -12,6 +12,7 @@ CREATE TABLE sessions(id uuid primary key,school_id uuid,class text,academic_yea
 CREATE TABLE student_enrollments(student_id uuid,school_id uuid,class text,division text,academic_year text);
 CREATE TABLE attendance(id uuid,student_id uuid,school_id uuid,date date,status text,academic_year text,created_at timestamptz);`);
 await db.exec(await readFile("supabase/migrations/20261010200000_reap_dashboard.sql", "utf8"));
+await db.exec(await readFile("drizzle/migrations/0009_attendance_history_ranges.sql", "utf8"));
 const uuid = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, "0")}`;
 for (const [id, school, year, klass, division] of [
   [1, 101, "2026", "5", "A"],
@@ -112,10 +113,36 @@ assert.equal(
   (await get(undefined, "2026", null, null, "2026-11-01", "2026-11-07")).attendance.length,
   0,
 );
+const history = async (schools, start = null, end = null, klass = null, division = null) =>
+  (
+    await db.query("SELECT reap_dashboard_attendance_history($1,$2,$3,$4,$5) result", [
+      schools,
+      start,
+      end,
+      klass,
+      division,
+    ])
+  ).rows[0].result;
+const allHistory = await history([uuid(101)]);
+assert.equal(allHistory.length, 3, "all academic years and recorded dates are included");
+const currentDay = allHistory.find((row) => row.date === "2026-10-05");
+const pastDay = allHistory.find((row) => row.date === "2025-10-05");
+assert.deepEqual(
+  [currentDay.present, currentDay.recorded, currentDay.expected],
+  [1, 2, 3],
+  "daily completion uses the roster for the attendance record's academic year",
+);
+assert.deepEqual([pastDay.present, pastDay.recorded, pastDay.expected], [1, 1, 1]);
+assert.equal((await history([uuid(101)], "2025-10-05", "2025-10-05")).length, 1);
+assert.equal((await history([uuid(101)], null, null, "6")).length, 0);
+assert.equal((await history([uuid(102)])).length, 1);
+assert.equal((await history([])).length, 0);
 await db.exec("SET ROLE anon");
 await assert.rejects(get(), /permission denied/);
+await assert.rejects(history([uuid(101)]), /permission denied/);
 await db.exec("RESET ROLE; SET ROLE authenticated");
 await assert.rejects(get(), /permission denied/);
+await assert.rejects(history([uuid(101)]), /permission denied/);
 await db.exec("RESET ROLE");
 // Empty mapping is deliberate; no legacy activity identity is invented by migration.
 assert.equal((await db.query("SELECT count(*) FROM session_activities")).rows[0].count, 0);

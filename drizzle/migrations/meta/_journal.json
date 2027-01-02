@@ -64,6 +64,13 @@
       "when": 1798869979959,
       "tag": "0008_clicker_ranking_page_index",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798872734873,
+      "tag": "0009_attendance_history_ranges",
+      "breakpoints": true
     }
   ]
 }

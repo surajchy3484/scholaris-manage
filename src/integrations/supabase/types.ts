@@ -1995,6 +1995,16 @@ export type Database = {
         }
         Returns: Json
       }
+      reap_dashboard_attendance_history: {
+        Args: {
+          p_class?: string
+          p_division?: string
+          p_end?: string
+          p_schools: string[]
+          p_start?: string
+        }
+        Returns: Json
+      }
       school_drive_acquire: {
         Args: { p_lease: string; p_school: string }
         Returns: Json

@@ -76,3 +76,30 @@ export async function loadDashboardAttendance(
     (error) => missingDashboardFeature(error, "reap_dashboard_attendance", ["PGRST202", "42883"]),
   );
 }
+
+type AttendanceHistoryScope = {
+  schoolIds: string[];
+  start: string | null;
+  end: string | null;
+  class?: string;
+  division?: string;
+};
+
+export async function loadDashboardAttendanceHistory(
+  db: Awaited<ReturnType<typeof adminDb>>,
+  scope: AttendanceHistoryScope,
+): Promise<AttendanceMetric[]> {
+  if (!scope.schoolIds.length) return [];
+  const { data, error } = await db.rpc(
+    "reap_dashboard_attendance_history" as never,
+    {
+      p_schools: scope.schoolIds,
+      p_start: scope.start,
+      p_end: scope.end,
+      p_class: scope.class ?? null,
+      p_division: scope.division ?? null,
+    } as never,
+  );
+  if (error) throw error;
+  return data as unknown as AttendanceMetric[];
+}

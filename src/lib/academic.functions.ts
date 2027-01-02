@@ -209,6 +209,43 @@ export const studentAcademicHistory = createServerFn({ method: "POST" })
       }[];
     };
   });
+
+export const listStudentAttendanceHistory = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) =>
+    token
+      .extend({
+        studentId: z.string().uuid(),
+        from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+        to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+        page: z.number().int().min(0).max(200000),
+        pageSize: z.number().int().min(1).max(100),
+      })
+      .refine((value) => !value.from || !value.to || value.from <= value.to, {
+        message: "Start date must precede end date",
+      })
+      .parse(d),
+  )
+  .handler(async ({ data }) => {
+    const profile = await requirePermission(data.token, "exam_report", "view");
+    let query = (await db())
+      .from("attendance")
+      .select("id,date,status,academic_year", { count: "exact" })
+      .eq("student_id", data.studentId)
+      .order("date", { ascending: false })
+      .order("id", { ascending: false });
+    if (profile.role !== "admin" && !profile.allSchools)
+      query = query.in(
+        "school_id",
+        profile.schoolIds.length ? profile.schoolIds : ["00000000-0000-0000-0000-000000000000"],
+      );
+    if (data.from) query = query.gte("date", data.from);
+    if (data.to) query = query.lte("date", data.to);
+    const offset = data.page * data.pageSize;
+    const { data: rows, error, count } = await query.range(offset, offset + data.pageSize - 1);
+    failed(error);
+    return { rows: rows ?? [], total: count ?? 0 };
+  });
+
 export type HistoryResult = {
   id: string;
   academic_year: string;

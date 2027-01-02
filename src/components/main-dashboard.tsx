@@ -26,6 +26,14 @@ import { getAccessToken } from "@/lib/app-access";
 import { getAcademicYear } from "@/lib/academic-year";
 import { addDays, indiaToday, percentage, weekStart } from "@/lib/dashboard-analytics";
 import { useAuth } from "@/lib/auth";
+import { DateRangePicker } from "@/components/date-range-picker";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 
 const units = ["Unit-1", "Unit-2", "Unit-3", "Unit-4"] as const;
@@ -93,21 +101,29 @@ function AttendanceBars({
   horizontal = false,
   onSchool,
   maxHeight,
+  minWidth,
 }: {
   rows: { name: string; present: number; expected: number; id?: string }[];
   horizontal?: boolean;
   onSchool?: (id: string) => void;
   maxHeight?: number;
+  minWidth?: number;
 }) {
   const inner = Math.max(220, horizontal ? rows.length * 46 : 280);
   const short = (s: string) => (s.length > 26 ? `${s.slice(0, 25)}…` : s);
   const chartData = rows.map((r) => ({ ...r, fullName: r.name, name: short(r.name) }));
   return (
     <div
-      className={maxHeight ? "scrollbar-thin overflow-auto pr-1" : undefined}
+      className={
+        maxHeight
+          ? "scrollbar-thin overflow-auto pr-1"
+          : minWidth
+            ? "scrollbar-thin overflow-x-auto"
+            : undefined
+      }
       style={maxHeight ? { maxHeight } : undefined}
     >
-      <div style={{ height: inner }}>
+      <div style={{ height: inner, ...(minWidth ? { minWidth } : {}) }}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={chartData}
@@ -167,6 +183,33 @@ function AttendanceBars({
     </div>
   );
 }
+
+function historicalAttendanceTimeline(rows: AttendanceMetric[], monthly: boolean) {
+  const grouped = new Map<
+    string,
+    { present: number; expected: number; recorded: number; name: string }
+  >();
+  for (const row of rows) {
+    const key = monthly ? row.date.slice(0, 7) : row.date;
+    const group = grouped.get(key) ?? {
+      present: 0,
+      expected: 0,
+      recorded: 0,
+      name: new Date(`${monthly ? `${key}-15` : key}T12:00:00Z`).toLocaleDateString("en-IN", {
+        ...(monthly ? { month: "short", year: "numeric" } : { day: "numeric", month: "short", year: "numeric" }),
+        timeZone: "Asia/Kolkata",
+      }),
+    };
+    group.present += Number(row.present);
+    group.expected += Number(row.expected);
+    group.recorded += Number(row.recorded);
+    grouped.set(key, group);
+  }
+  return [...grouped.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([id, row]) => ({ id, ...row, hasRecords: true, percentage: percentage(row.present, row.expected) }));
+}
+
 export function MainDashboard() {
   const { ready, profile, session: authSession } = useAuth();
   const qc = useQueryClient();
@@ -179,6 +222,9 @@ export function MainDashboard() {
   const [today, setToday] = useState(indiaToday);
   const [chosenWeek, setChosenWeek] = useState("");
   const week = chosenWeek || weekStart(today);
+  const [attendanceRange, setAttendanceRange] = useState<"week" | "all" | "custom">("week");
+  const [attendanceFrom, setAttendanceFrom] = useState("");
+  const [attendanceTo, setAttendanceTo] = useState("");
   useEffect(() => {
     const id = window.setInterval(() => setToday(indiaToday()), 30_000);
     return () => clearInterval(id);
@@ -197,6 +243,9 @@ export function MainDashboard() {
   const filters = {
     academicYear: year,
     week,
+    attendanceRange,
+    attendanceFrom: attendanceRange === "custom" ? attendanceFrom || undefined : undefined,
+    attendanceTo: attendanceRange === "custom" ? attendanceTo || undefined : undefined,
     centre: centre || undefined,
     school: school || undefined,
     trainer: trainer || undefined,
@@ -236,6 +285,21 @@ export function MainDashboard() {
       hasRecords: rows.length > 0,
     };
   });
+  const customRangeDays =
+    attendanceFrom && attendanceTo
+      ? Math.floor(
+          (Date.parse(`${attendanceTo}T00:00:00Z`) - Date.parse(`${attendanceFrom}T00:00:00Z`)) /
+            86_400_000,
+        ) + 1
+      : 0;
+  const monthlyAttendance = attendanceRange === "all" || customRangeDays > 90;
+  const attendanceTimeline =
+    attendanceRange === "week"
+      ? daily
+      : historicalAttendanceTimeline(d?.attendance ?? [], monthlyAttendance);
+  const attendanceRangeReady =
+    attendanceRange !== "custom" ||
+    Boolean(attendanceFrom && attendanceTo && attendanceFrom <= attendanceTo);
   const schoolRows =
     d?.selectedSchools.map((s) => ({
       id: s.id,
@@ -243,6 +307,28 @@ export function MainDashboard() {
       ...sumAttendance(d.attendance.filter((r) => r.school_id === s.id)),
     })) ?? [];
   const weekly = sumAttendance(d?.attendance ?? []);
+  const attendanceLabel =
+    attendanceRange === "week"
+      ? "Weekly"
+      : attendanceRange === "all"
+        ? "All-history"
+        : "Selected-date";
+  const historicalCohorts = new Map<
+    string,
+    { school_id: string; class: string; division: string; students: number }
+  >();
+  for (const row of d?.attendance ?? []) {
+    const key = JSON.stringify([row.school_id, row.class, row.division]);
+    if (!historicalCohorts.has(key))
+      historicalCohorts.set(key, {
+        school_id: row.school_id,
+        class: row.class,
+        division: row.division,
+        students: 0,
+      });
+  }
+  const attendanceCohorts =
+    attendanceRange === "week" ? (d?.cohorts ?? []) : [...historicalCohorts.values()];
   const centres = [...new Set(d?.schools.map((s) => s.group_name) ?? [])].sort();
   const classes = [
     ...new Set(["5", "6", "7", "8", "9", ...(d?.cohorts.map((c) => c.class) ?? [])]),
@@ -427,62 +513,114 @@ export function MainDashboard() {
             <>
               <div className="dashboard-motion-block flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-5">
                 <div>
-                  <h2 className="text-xl font-semibold">Weekly Attendance</h2>
+                  <h2 className="text-xl font-semibold">
+                    {attendanceRange === "week"
+                      ? "Weekly Attendance"
+                      : attendanceRange === "all"
+                        ? "Attendance History · All Dates"
+                        : "Attendance History · Selected Dates"}
+                  </h2>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    Review attendance totals for a selected week.
+                    {attendanceRange === "week"
+                      ? "Review attendance totals for a selected week."
+                      : attendanceRange === "all"
+                        ? "Review recorded attendance across every academic year."
+                        : monthlyAttendance
+                          ? "Review attendance by month across the selected date range."
+                          : "Review attendance by date across the selected date range."}
                   </p>
                 </div>
-                <div
-                  className="flex flex-wrap items-center gap-2"
-                  role="group"
-                  aria-label="Weekly attendance controls"
-                >
-                  <Button
-                    variant="outline"
-                    aria-label="Previous week"
-                    onClick={() => setChosenWeek(addDays(week, -7))}
-                  >
-                    <ChevronLeft size={16} />
-                  </Button>
+                <div className="grid w-full min-w-0 gap-3 sm:w-auto sm:min-w-[20rem]">
                   <label className="grid gap-1 text-xs font-medium text-muted-foreground">
-                    Week containing
-                    <input
-                      aria-label="Week containing"
-                      type="date"
-                      value={week}
-                      onChange={(e) => e.target.value && setChosenWeek(weekStart(e.target.value))}
-                      className="rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground"
-                    />
+                    Attendance period
+                    <Select
+                      value={attendanceRange}
+                      onValueChange={(value) =>
+                        setAttendanceRange(value as "week" | "all" | "custom")
+                      }
+                    >
+                      <SelectTrigger aria-label="Attendance period" className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="week">Selected week</SelectItem>
+                        <SelectItem value="all">All history</SelectItem>
+                        <SelectItem value="custom">Choose dates</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </label>
-                  <Button
-                    variant="outline"
-                    aria-label="Next week"
-                    onClick={() => setChosenWeek(addDays(week, 7))}
-                  >
-                    <ChevronRight size={16} />
-                  </Button>
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      setToday(indiaToday());
-                      setChosenWeek("");
-                    }}
-                  >
-                    Current week
-                  </Button>
+                  {attendanceRange === "week" && (
+                    <div className="flex flex-wrap items-end gap-2" role="group" aria-label="Weekly attendance controls">
+                      <Button
+                        variant="outline"
+                        aria-label="Previous week"
+                        onClick={() => setChosenWeek(addDays(week, -7))}
+                      >
+                        <ChevronLeft size={16} />
+                      </Button>
+                      <label className="grid gap-1 text-xs font-medium text-muted-foreground">
+                        Week containing
+                        <input
+                          aria-label="Week containing"
+                          type="date"
+                          value={week}
+                          onChange={(e) => e.target.value && setChosenWeek(weekStart(e.target.value))}
+                          className="rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground"
+                        />
+                      </label>
+                      <Button
+                        variant="outline"
+                        aria-label="Next week"
+                        onClick={() => setChosenWeek(addDays(week, 7))}
+                      >
+                        <ChevronRight size={16} />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        onClick={() => {
+                          setToday(indiaToday());
+                          setChosenWeek("");
+                        }}
+                      >
+                        Current week
+                      </Button>
+                    </div>
+                  )}
+                  {attendanceRange === "custom" && (
+                    <DateRangePicker
+                      from={attendanceFrom}
+                      to={attendanceTo}
+                      onFromChange={(value) => {
+                        setAttendanceFrom(value);
+                        if (attendanceTo && value > attendanceTo) setAttendanceTo("");
+                      }}
+                      onToChange={setAttendanceTo}
+                    />
+                  )}
                 </div>
               </div>
+              {!attendanceRangeReady ? (
+                <p role="status" className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">
+                  Choose both a start date and an end date to view attendance.
+                </p>
+              ) : (
+              <>
               <div className="grid gap-5 xl:grid-cols-2">
-                <Panel title="Weekly School Attendance">
+                <Panel title={`${attendanceLabel} attendance by ${attendanceRange === "week" || !monthlyAttendance ? "date" : "month"}`}>
                   <p className="mb-3 text-sm text-muted-foreground">
-                    Weekly weighted attendance:{" "}
+                    Weighted attendance for this period:{" "}
                       <strong className="text-dashboard-emerald">
                       {pct(weekly.percentage)}
                     </strong>
                   </p>
-                  <AttendanceBars rows={daily} />
+                  <AttendanceBars
+                    rows={attendanceTimeline}
+                    {...(attendanceRange !== "week"
+                      ? { minWidth: Math.max(760, attendanceTimeline.length * 46) }
+                      : {})}
+                  />
                   <div className="grid gap-2 text-sm">
-                    {daily.map((r) => (
+                    {attendanceTimeline.map((r) => (
                       <div
                         key={r.id}
                         className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border/70 py-2"
@@ -497,7 +635,7 @@ export function MainDashboard() {
                     ))}
                   </div>
                 </Panel>
-                <Panel title="School-wise Weekly Attendance">
+                <Panel title={`School-wise ${attendanceLabel} Attendance`}>
                   <p className="mb-2 text-xs text-muted-foreground">
                     {schoolRows.length} schools · scroll inside the chart to see all
                   </p>
@@ -544,7 +682,7 @@ export function MainDashboard() {
                         </tr>
                       </thead>
                       <tbody>
-                        {d.cohorts
+                        {attendanceCohorts
                           .filter((c) => c.school_id === school)
                           .map((c) => {
                             const n = sumAttendance(
@@ -573,11 +711,13 @@ export function MainDashboard() {
                 </Panel>
               )}
               <p className="text-xs text-muted-foreground">
-                Expected = year-roster students in class/division cohorts with attendance marks that
-                day. Missing cohorts and days are excluded, not treated as absent. Weekly totals are
-                student-days. The database has no school calendar or daily enrollment history; this
-                is recorded-cohort coverage, not a scheduled-school-days rate.
+                Expected uses the selected academic-year roster for a week, or each record’s own
+                academic-year roster for historical dates. Totals add student-days; days without
+                attendance marks are excluded, not treated as absent. This is recorded-cohort
+                coverage, not a scheduled-school-days rate.
               </p>
+              </>
+              )}
             </>
           ) : (
             <Panel title="Weekly Attendance">

@@ -5,7 +5,7 @@ import {
   normalizeOrganizationGroup,
   schoolOrganizationGroup,
 } from "./organization-groups";
-import { loadDashboardAttendance } from "./dashboard-data.server";
+import { loadDashboardAttendance, loadDashboardAttendanceHistory } from "./dashboard-data.server";
 import { missingDashboardFeature, withDashboardFallback } from "./dashboard-compat";
 export type { AttendanceMetric } from "./dashboard-compat";
 import type { AttendanceMetric } from "./dashboard-compat";
@@ -50,6 +50,9 @@ export const getMainDashboard = createServerFn({ method: "POST" })
         token: z.string().min(1),
         academicYear: z.string().optional(),
         week: date,
+        attendanceRange: z.enum(["week", "all", "custom"]).optional(),
+        attendanceFrom: date.optional(),
+        attendanceTo: date.optional(),
         centre: z.string().max(200).optional(),
         school: z.string().uuid().optional(),
         trainer: z.string().uuid().optional(),
@@ -62,6 +65,10 @@ export const getMainDashboard = createServerFn({ method: "POST" })
         status: z.string().max(40).optional(),
       })
       .refine((v) => !v.from || !v.to || v.from <= v.to, "Start date must precede end date")
+      .refine(
+        (v) => !v.attendanceFrom || !v.attendanceTo || v.attendanceFrom <= v.attendanceTo,
+        "Attendance start date must precede end date",
+      )
       .parse(value),
   )
   .handler(async ({ data }) => {
@@ -69,6 +76,7 @@ export const getMainDashboard = createServerFn({ method: "POST" })
     const year = await resolveAcademicYear(data.academicYear);
     const db = await academicDb(year);
     const attendanceAllowed = can(profile, "attendance", "view");
+    const attendanceRange = data.attendanceRange ?? "week";
     const sessionsAllowed = can(profile, "session_status", "view");
     const rawSchools = await fetchAllRows<School>((from, to) => {
       let q = db.from("schools").select("id,name,location,cluster_name").order("id");
@@ -143,10 +151,23 @@ export const getMainDashboard = createServerFn({ method: "POST" })
         end: end.toISOString().slice(0, 10),
         class: data.class,
         division: data.division,
-        includeAttendance: attendanceAllowed,
+        includeAttendance: attendanceAllowed && attendanceRange === "week",
       });
       cohorts = result.cohorts;
-      if (attendanceAllowed) attendance = result.attendance;
+      if (attendanceAllowed && attendanceRange === "week") {
+        attendance = result.attendance;
+      } else if (
+        attendanceAllowed &&
+        (attendanceRange === "all" || (data.attendanceFrom && data.attendanceTo))
+      ) {
+        attendance = await loadDashboardAttendanceHistory(raw, {
+          schoolIds: ids,
+          start: data.attendanceRange === "custom" ? (data.attendanceFrom ?? null) : null,
+          end: data.attendanceRange === "custom" ? (data.attendanceTo ?? null) : null,
+          class: data.class,
+          division: data.division,
+        });
+      }
       if (sessionsAllowed && sessionIds.length) {
         const readSessions = (withActivity: boolean) =>
           fetchAllRows<SessionRow>((from, to) => {
