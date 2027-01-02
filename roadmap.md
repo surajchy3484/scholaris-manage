@@ -12,9 +12,10 @@
 - [x] Updated downloadable templates in every spreadsheet-import section to match accepted columns, including separate Session Master and Session Status formats
 
 - User Access: individual accounts (admin / STEM Trainer), per-module and per-action permissions, assigned schools, enable/disable, admin password reset, last-login + sign-in count; enforced server-side via signed session tokens
+- Responsive web layout pass: compact mobile header, wrapping ticket details and student pagination, phone-friendly marksheet layout, and local scrolling for wide reports
 
 ## Open
-- Device compatibility across all app screens on phone, tablet, and desktop
+- Runtime visual QA of signed-in data screens across devices (requires a dedicated SchoolRise test login)
 - Forced password change on first login
 - Server-side pagination/search/sort for Students, Questions, Clicker, Assessments (50k+ records)
 - Virtualised tables and lazy-loaded photos
