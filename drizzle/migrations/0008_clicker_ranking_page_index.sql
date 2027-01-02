@@ -1,0 +1,1 @@
+CREATE INDEX IF NOT EXISTS clicker_records_academic_ranking_page_idx ON public.clicker_records (academic_year, ranking ASC NULLS LAST, id ASC);

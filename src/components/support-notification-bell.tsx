@@ -61,10 +61,10 @@ export function SupportNotificationBell() {
     queryKey: ["support-notifications"],
     enabled: ready && allowed,
     queryFn: () => listSupportNotifications({ data: tokenData() }),
-    // Poll frequently so ticket notifications appear even if Realtime is not enabled.
-    refetchInterval: 10000,
-    refetchIntervalInBackground: true,
-    staleTime: 0,
+    // Realtime delivers prompt updates; this slower foreground-only poll is a fallback.
+    refetchInterval: 30_000,
+    refetchIntervalInBackground: false,
+    staleTime: 10_000,
   });
   const markRead = useMutation({
     mutationFn: (id: string) => markSupportNotificationRead({ data: { ...tokenData(), id } }),

@@ -57,6 +57,13 @@
       "when": 1793771135675,
       "tag": "0007_fix_support_notification_broadcast",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798869979959,
+      "tag": "0008_clicker_ranking_page_index",
+      "breakpoints": true
     }
   ]
 }
